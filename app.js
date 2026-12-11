@@ -337,6 +337,103 @@
     save.powerups[id] = Math.min(99,(save.powerups[id]||0)+(count||1));
   }
 
+  /* ================= character customization =================
+     Who the character is, never something to buy: every option here is
+     free, none of it is in the shop catalog, and nothing costs XP or
+     coins. These are traits a person picks for themselves (a skin tone,
+     a hairstyle, a body, a height), so there is deliberately no race or
+     ethnicity button and no trait is locked to any other. The defaults
+     are the character this site has always drawn, palette for palette
+     and path for path, so a save from before customization existed loads
+     looking exactly as it did: tone 6 is the original skin, the fade is
+     the original hair, facial hair was on, and the original figure is
+     the tall one (crown near the top of the scene), so height defaults
+     to taller and the other heights step down from there rather than
+     pushing hats out of the frame.
+     Skin palettes carry their own light, highlight, shade, deep and lip
+     tones, picked per tone instead of one colour darkened eight ways, so
+     light skin keeps warm shadows and deep skin keeps visible modelling
+     instead of flattening to near black. */
+  var SKIN_TONES = [
+    { id: 'tone-1', label: 'Tone 1', base: '#f3d0b3', light: '#f8ddc4', hi: '#fbe9d6', shade: '#e0b28d', deep: '#c08d63', lip: '#b96a5e', lipLine: '#7e4038', lipHi: '#d18a7c' },
+    { id: 'tone-2', label: 'Tone 2', base: '#e8b98f', light: '#f0c9a3', hi: '#f6d9ba', shade: '#d19c6e', deep: '#ab7a4e', lip: '#a85a4d', lipLine: '#71362e', lipHi: '#c47a6a' },
+    { id: 'tone-3', label: 'Tone 3', base: '#d2945f', light: '#dea878', hi: '#eabd90', shade: '#b97a45', deep: '#91602f', lip: '#9a5040', lipLine: '#63302a', lipHi: '#b06e5a' },
+    { id: 'tone-4', label: 'Tone 4', base: '#b0753f', light: '#bc874e', hi: '#ca9a63', shade: '#94602f', deep: '#74481f', lip: '#8a4636', lipLine: '#562a20', lipHi: '#9e6050' },
+    { id: 'tone-5', label: 'Tone 5', base: '#8a5830', light: '#98683c', hi: '#a87a4c', shade: '#714521', deep: '#553112', lip: '#74402f', lipLine: '#47241a', lipHi: '#875244' },
+    { id: 'tone-6', label: 'Tone 6', base: '#6f452a', light: '#855630', hi: '#96683d', shade: '#57331e', deep: '#3f2413', lip: '#5d3628', lipLine: '#33190e', lipHi: '#7d4d39' },
+    { id: 'tone-7', label: 'Tone 7', base: '#54311b', light: '#653e23', hi: '#75502f', shade: '#422410', deep: '#2d1709', lip: '#4f2d20', lipLine: '#271408', lipHi: '#68402e' },
+    { id: 'tone-8', label: 'Tone 8', base: '#3b2111', light: '#4a2c17', hi: '#5a3820', shade: '#2e1a0d', deep: '#1d0f06', lip: '#422619', lipLine: '#1c0f08', lipHi: '#573423' }
+  ];
+  /* One colour list does hair and the hijab, so the control a person
+     already picked keeps working when they switch styles. Dyed colours
+     keep natural brows and facial hair. */
+  var HAIR_COLORS = [
+    { id: 'black', label: 'Black', base: '#17110d', side: '#241a12', hi: '#3a2c1f', strand: '#2e2318', brow: '#1a130d', facial: '#1c130c' },
+    { id: 'dark-brown', label: 'Dark brown', base: '#2e1d12', side: '#3d2817', hi: '#54371f', strand: '#472f1b', brow: '#24160c', facial: '#2a1a0f' },
+    { id: 'brown', label: 'Brown', base: '#5a3a20', side: '#6d4827', hi: '#845a33', strand: '#75502c', brow: '#3a2513', facial: '#4a2e18' },
+    { id: 'auburn', label: 'Auburn', base: '#7a3517', side: '#8f451f', hi: '#a85a2c', strand: '#9c5026', brow: '#4a2410', facial: '#652c13' },
+    { id: 'blonde', label: 'Blonde', base: '#c79a4e', side: '#d8ae63', hi: '#e8c67e', strand: '#dcb26a', brow: '#6e5226', facial: '#a87e3e' },
+    { id: 'platinum', label: 'Platinum', base: '#d9cdb4', side: '#e6dcc4', hi: '#f2ead6', strand: '#e2d6ba', brow: '#7a6a4e', facial: '#b8a888' },
+    { id: 'grey', label: 'Grey', base: '#8b8f92', side: '#9da1a4', hi: '#b8bcbe', strand: '#a6aaad', brow: '#55585a', facial: '#777c7f' },
+    { id: 'teal', label: 'Teal', base: '#0f6b63', side: '#14857a', hi: '#1da392', strand: '#189081', brow: '#241a12', facial: '#241a12' },
+    { id: 'coral', label: 'Coral', base: '#c94a32', side: '#db5c40', hi: '#ee7355', strand: '#e1664a', brow: '#241a12', facial: '#241a12' }
+  ];
+  var CHARACTER_OPTIONS = {
+    hair: [
+      { id: 'fade', label: 'Short fade' }, { id: 'curly', label: 'Curly' },
+      { id: 'long', label: 'Long' }, { id: 'braids', label: 'Braids' },
+      { id: 'bald', label: 'Bald' }, { id: 'hijab', label: 'Hijab' }
+    ],
+    body: [
+      { id: 'masculine', label: 'Masculine' }, { id: 'feminine', label: 'Feminine' },
+      { id: 'neutral', label: 'Neutral' }
+    ],
+    build: [
+      { id: 'slim', label: 'Slim' }, { id: 'average', label: 'Average' },
+      { id: 'fuller', label: 'Fuller' }
+    ],
+    height: [
+      { id: 'shorter', label: 'Shorter' }, { id: 'average', label: 'Average' },
+      { id: 'taller', label: 'Taller' }
+    ]
+  };
+  var DEFAULT_CHARACTER = {
+    skin: 'tone-6', hair: 'fade', hairColor: 'black', body: 'masculine',
+    build: 'average', height: 'taller', facialHair: true
+  };
+  function characterChoices(key) {
+    if (key === 'skin') return SKIN_TONES;
+    if (key === 'hairColor') return HAIR_COLORS;
+    return CHARACTER_OPTIONS[key] || [];
+  }
+  /* Anything unknown (an old save with no character at all, a hand edited
+     backup code, a future option this build does not know) falls back
+     field by field to the original character, never to a broken one. */
+  function sanitizeCharacter(raw) {
+    var c = Object.assign({}, DEFAULT_CHARACTER);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return c;
+    ['skin', 'hair', 'hairColor', 'body', 'build', 'height'].forEach(function (key) {
+      if (characterChoices(key).some(function (o) { return o.id === raw[key]; })) c[key] = raw[key];
+    });
+    c.facialHair = raw.facialHair !== false;
+    return c;
+  }
+  /* The only way the UI changes a trait. Free by construction: it touches
+     no coins, XP, owned items or progress, and an unknown key or value
+     changes nothing. */
+  function setCharacterOption(save, key, value) {
+    if (!save || typeof save !== 'object') return false;
+    save.character = sanitizeCharacter(save.character);
+    if (key === 'facialHair') {
+      if (value !== true && value !== false) return false;
+      save.character.facialHair = value;
+      return true;
+    }
+    if (!characterChoices(key).some(function (o) { return o.id === value; })) return false;
+    save.character[key] = value;
+    return true;
+  }
+
   /* ================= save shape ================= */
   function defaultSave() {
     return {
@@ -350,6 +447,7 @@
       missedIds: [],
       owned: Object.keys(DEFAULT_EQUIPPED).map(function (s) { return DEFAULT_EQUIPPED[s]; }),
       equipped: Object.assign({}, DEFAULT_EQUIPPED),
+      character: Object.assign({}, DEFAULT_CHARACTER),  // free traits, see above
       totalAnswered: 0, totalCorrect: 0,
       powerups: Object.assign({}, STARTER_POWERUPS), powerupStarter: true,
       activePowerups: defaultActivePowerups(), roundsCompleted: 0,
@@ -444,6 +542,8 @@
       s.activePowerups.aids = {};
     }
     s.questionDataVersion = QUESTION_DATA_VERSION;
+    /* Missing on every save from before customization: the original character. */
+    s.character = sanitizeCharacter(raw.character);
     return s;
   }
 
@@ -726,6 +826,9 @@
     encodeBackup: encodeBackup, decodeBackup: decodeBackup,
     escapeHtml: escapeHtml, termMatcher: termMatcher, linkTerms: linkTerms,
     shuffle: shuffle, characterSVG: characterSVG, rarityOf: rarityOf,
+    SKIN_TONES: SKIN_TONES, HAIR_COLORS: HAIR_COLORS, CHARACTER_OPTIONS: CHARACTER_OPTIONS,
+    DEFAULT_CHARACTER: DEFAULT_CHARACTER, sanitizeCharacter: sanitizeCharacter,
+    setCharacterOption: setCharacterOption, characterScaleAt: characterScaleAt,
     POWERUPS:POWERUPS, POWERUP_ITEMS:POWERUP_ITEMS, STARTER_POWERUPS:STARTER_POWERUPS,
     activatePowerup:activatePowerup, buyPowerup:buyPowerup, grantPowerup:grantPowerup,
     consumeSecondChance:consumeSecondChance, completeRound:completeRound, aidFor:aidFor
@@ -780,8 +883,7 @@
      catalog's own numbers. Pure string building, so Node can render and
      test every item. */
   function artOf(id) { return (ITEMS[id] && ITEMS[id].art) || null; }
-  var SKIN = '#6f452a', SKIN_LIGHT = '#855630', SKIN_HI = '#96683d',
-      SKIN_SHADE = '#57331e', SKIN_DEEP = '#3f2413', HAIR = '#17110d';
+  /* Skin and hair colours live in SKIN_TONES and HAIR_COLORS above. */
   var CREAM = '#f4f0e4', CORAL = '#ff6a59', AQUA = '#38e1c6', MARIGOLD = '#ffc24b';
   var svgSeq = 0;
 
@@ -885,38 +987,181 @@
         ' 484 C181 446 179 408 176 374 C173 332 167 292 161 266 L161 238 Z';
   }
 
-  function neckArt() {
-    return '<path d="M148 86 H172 L174 108 C182 112 189 117 193 124 L127 124 C131 117 138 112 146 108 Z" fill="' + SKIN_SHADE + '"/>' +
-      '<path d="M150 86 H162 L161 118 L147 118 C148 107 149 96 150 86 Z" fill="' + SKIN + '"/>' +
-      '<path d="M148 90 C154 98 166 98 172 90 L173 102 C166 108 154 108 147 102 Z" fill="' + SKIN_DEEP + '" opacity=".75"/>' +
-      '<path d="M150 104 C148 110 144 114 139 117" fill="none" stroke="' + SKIN_DEEP + '" stroke-width="1.8" opacity=".5"/>';
+  /* A resolved look: the sanitized choices plus their palettes. The
+     defaults resolve to the exact colours the figure was first drawn
+     in, so the default head, neck, arms and hands are byte for byte the
+     original art. */
+  function lookOf(character) {
+    var c = sanitizeCharacter(character);
+    return {
+      c: c,
+      skin: SKIN_TONES.filter(function (t) { return t.id === c.skin; })[0],
+      hair: HAIR_COLORS.filter(function (t) { return t.id === c.hairColor; })[0]
+    };
   }
-  function headArt() {
-    var s = '';
-    s += '<ellipse cx="135.5" cy="72" rx="4.4" ry="7.6" fill="' + SKIN_SHADE + '"/>' +
-      '<ellipse cx="184.5" cy="72" rx="4.4" ry="7.6" fill="' + SKIN_SHADE + '"/>' +
-      '<ellipse cx="135.5" cy="72" rx="2.2" ry="4.6" fill="' + SKIN_DEEP + '" opacity=".7"/>' +
-      '<ellipse cx="184.5" cy="72" rx="2.2" ry="4.6" fill="' + SKIN_DEEP + '" opacity=".7"/>';
+
+  function neckArt(look) {
+    var p = look.skin;
+    return '<path d="M148 86 H172 L174 108 C182 112 189 117 193 124 L127 124 C131 117 138 112 146 108 Z" fill="' + p.shade + '"/>' +
+      '<path d="M150 86 H162 L161 118 L147 118 C148 107 149 96 150 86 Z" fill="' + p.base + '"/>' +
+      '<path d="M148 90 C154 98 166 98 172 90 L173 102 C166 108 154 108 147 102 Z" fill="' + p.deep + '" opacity=".75"/>' +
+      '<path d="M150 104 C148 110 144 114 139 117" fill="none" stroke="' + p.deep + '" stroke-width="1.8" opacity=".5"/>';
+  }
+
+  /* One braid: a tapered plait with chevron segments and a gold bead. */
+  function braidArt(cx, y1, y2, h) {
+    var s = '<path d="M' + (cx - 5.5) + ' ' + y1 + ' C' + (cx - 7) + ' ' + (y1 + 44) + ' ' + (cx - 6) + ' ' +
+      (y2 - 30) + ' ' + (cx - 4) + ' ' + y2 + ' C' + (cx - 1) + ' ' + (y2 + 5) + ' ' + (cx + 1) + ' ' + (y2 + 5) +
+      ' ' + (cx + 4) + ' ' + y2 + ' C' + (cx + 6) + ' ' + (y2 - 30) + ' ' + (cx + 7) + ' ' + (y1 + 44) + ' ' +
+      (cx + 5.5) + ' ' + y1 + ' Z" fill="' + h.base + '"/>' +
+      '<g fill="none" stroke="' + h.strand + '" stroke-width="2.2" stroke-linecap="round">';
+    for (var y = y1 + 8; y < y2 - 4; y += 13) {
+      s += '<path d="M' + (cx - 5) + ' ' + y + ' L' + cx + ' ' + (y + 7) + ' L' + (cx + 5) + ' ' + y + '"/>';
+    }
+    return s + '</g><circle cx="' + cx + '" cy="' + (y2 + 9) + '" r="4.2" fill="' + MARIGOLD + '"/>' +
+      '<circle cx="' + (cx - 1.4) + '" cy="' + (y2 + 7.6) + '" r="1.4" fill="rgba(255,255,255,.75)"/>';
+  }
+
+  /* Hair that falls behind the body, drawn before the neck and torso so
+     the clothes sit over it. The fade, curls and bald styles have no
+     back layer, which keeps the original figure untouched. */
+  function hairBackArt(look) {
+    var h = look.hair;
+    if (look.c.hair === 'long') {
+      return '<path d="M160 24 C132 24 120 46 121 82 C122 120 117 170 121 216 C129 228 139 222 145 234 ' +
+        'C151 224 158 230 164 221 C172 232 180 224 187 234 C193 223 200 228 199 212 C203 168 198 120 199 82 ' +
+        'C200 46 188 24 160 24 Z" fill="' + h.base + '"/>' +
+        '<path d="M199 82 C198 120 203 168 199 212 C200 228 193 223 187 234 C192 168 192 96 186 40 ' +
+        'C195 50 200 64 199 82 Z" fill="' + tone(h.base, -0.22) + '"/>';
+    }
+    if (look.c.hair === 'braids') {
+      return braidArt(121, 58, 198, h) + braidArt(199, 58, 198, h);
+    }
+    if (look.c.hair === 'hijab') {
+      return '<path d="M160 22 C130 22 118 44 119 78 C120 104 112 128 108 156 C105 180 112 198 128 206 ' +
+        'L192 206 C208 198 215 180 212 156 C208 128 200 104 201 78 C202 44 190 22 160 22 Z" fill="' +
+        tone(h.base, -0.16) + '"/>';
+    }
+    return '';
+  }
+
+  /* The part of a hairstyle seen from the front. Cut to the same head as
+     the hats (hairline y=45, ears x=135/185, eyes y=70), so every hat
+     and pair of glasses still sits where it always did: a cap over long
+     hair or a hijab, a beanie with curls at the sides. Long panels and
+     braids fall in front of the shoulders the way hair does, and the
+     hijab wraps the head, neck and chest with the face left open. */
+  function hairFrontArt(look) {
+    var h = look.hair, s = '';
+    if (look.c.hair === 'fade') {
+      /* short hair, a little fuller on top with a clean fade at the sides */
+      s += '<path d="M134 66 C131 42 143 28 160 28 C177 28 189 42 186 66 C185 60 184 56 182 52 ' +
+        'C178 47 170 45 160 45 C150 45 142 47 138 52 C136 56 135 60 134 66 Z" fill="' + h.base + '"/>';
+      s += '<path d="M134 66 C135 58 137 52 140 49 C138 56 138 62 139 68 Z M186 66 C185 58 183 52 180 49 ' +
+        'C182 56 182 62 181 68 Z" fill="' + h.side + '"/>';
+      s += '<path d="M140 43 C146 34 155 31 164 31 C153 34 146 39 142 47 Z" fill="' + h.hi + '"/>';
+      s += '<g fill="none" stroke="' + h.strand + '" stroke-width="1.4" opacity=".9">' +
+        '<path d="M147 37 C153 33 161 32 169 33"/><path d="M143 43 C151 38 163 37 173 39"/>' +
+        '<path d="M152 31.5 C158 29.5 166 29.5 172 31"/></g>';
+      return s;
+    }
+    if (look.c.hair === 'bald') {
+      return '<ellipse cx="149" cy="43" rx="10.5" ry="6" fill="' + look.skin.hi +
+        '" opacity=".55" transform="rotate(-18 149 43)"/>';
+    }
+    if (look.c.hair === 'curly') {
+      s += '<path d="M130 70 C123 36 139 17 160 17 C181 17 197 36 190 70 C188 59 183 52 175 49 ' +
+        'C165 45 155 45 145 49 C137 52 132 59 130 70 Z" fill="' + h.base + '"/>';
+      /* curls around the edge, then the little coils inside them */
+      [[134, 36, 11], [147, 24, 11.5], [162, 20, 12], [177, 25, 11.5], [188, 38, 11],
+       [192, 55, 9.5], [128, 55, 9.5], [139, 52, 7.5], [152, 47, 7.5], [167, 47, 7.5],
+       [180, 52, 7.5], [130, 72, 7], [190, 72, 7]].forEach(function (q) {
+        s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="' + h.base + '"/>';
+      });
+      s += '<g fill="none" stroke="' + h.strand + '" stroke-width="2.2" stroke-linecap="round">';
+      [[140, 34], [154, 26], [169, 27], [182, 38], [146, 44], [161, 38], [176, 48], [133, 54], [188, 58]]
+        .forEach(function (q) {
+          s += '<path d="M' + (q[0] - 5) + ' ' + q[1] + ' C' + (q[0] - 5) + ' ' + (q[1] - 6) + ' ' +
+            (q[0] + 5) + ' ' + (q[1] - 6) + ' ' + (q[0] + 5) + ' ' + q[1] + ' C' + (q[0] + 5) + ' ' +
+            (q[1] + 5) + ' ' + (q[0] - 2) + ' ' + (q[1] + 6) + ' ' + (q[0] - 3) + ' ' + (q[1] + 1) + '"/>';
+        });
+      return s + '</g><path d="M138 30 C144 21 154 17 164 17 C154 20 146 26 142 35 Z" fill="' + h.hi + '" opacity=".8"/>';
+    }
+    if (look.c.hair === 'long') {
+      /* panels over the shoulders first, then the crown and centre part */
+      s += '<path d="M133 50 C126 84 124 132 126 178 C127 198 130 212 136 220 C142 210 144 196 145 178 ' +
+        'C147 134 146 90 141 56 C138 49 136 47 133 50 Z" fill="' + h.base + '"/>';
+      s += '<path d="M187 50 C194 84 196 132 194 178 C193 198 190 212 184 220 C178 210 176 196 175 178 ' +
+        'C173 134 174 90 179 56 C182 49 184 47 187 50 Z" fill="' + h.base + '"/>';
+      s += '<path d="M187 50 C194 84 196 132 194 178 C193 198 190 212 184 220 C189 160 189 100 184 54 Z" fill="' +
+        tone(h.base, -0.2) + '"/>';
+      s += '<path d="M131 80 C125 44 140 23 160 23 C180 23 195 44 189 80 C187 62 182 50 172 44 ' +
+        'C167 41 163 39 160 39 C157 39 153 41 148 44 C138 50 133 62 131 80 Z" fill="' + h.base + '"/>';
+      s += '<path d="M160 24 C160 30 160 35 160 40" stroke="' + tone(h.base, -0.35) + '" stroke-width="2.6"/>';
+      s += '<path d="M140 36 C146 28 154 25 162 24 C152 28 146 34 143 43 Z" fill="' + h.hi + '"/>';
+      s += '<g fill="none" stroke="' + h.strand + '" stroke-width="2" stroke-linecap="round" opacity=".95">' +
+        '<path d="M134 70 C131 116 131 168 135 212"/><path d="M141 66 C140 112 140 162 142 200"/>' +
+        '<path d="M186 70 C189 116 189 168 185 212"/><path d="M179 66 C180 112 180 162 178 200"/>' +
+        '<path d="M146 42 C140 48 136 58 134 70"/><path d="M174 42 C180 48 184 58 186 70"/></g>';
+      return s;
+    }
+    if (look.c.hair === 'braids') {
+      /* braided crown with its rows, then plaits in front of the shoulders */
+      s += '<path d="M132 70 C128 40 142 24 160 24 C178 24 192 40 188 70 C186 58 182 50 174 46 ' +
+        'C165 42 155 42 146 46 C138 50 134 58 132 70 Z" fill="' + h.base + '"/>';
+      s += '<g fill="none" stroke="' + h.strand + '" stroke-width="2.6" stroke-linecap="round">' +
+        '<path d="M160 25 C160 32 160 38 160 43"/>' +
+        '<path d="M148 28 C146 34 145 40 145 46"/><path d="M172 28 C174 34 175 40 175 46"/>' +
+        '<path d="M137 36 C135 43 134 50 135 58"/><path d="M183 36 C185 43 186 50 185 58"/></g>';
+      s += '<g fill="none" stroke="' + h.hi + '" stroke-width="1.8" stroke-linecap="round" opacity=".9">' +
+        '<path d="M154 26 C153 32 153 38 153 43"/><path d="M166 26 C167 32 167 38 167 43"/></g>';
+      return s + braidArt(129, 62, 206, h) + braidArt(141, 72, 188, h) +
+        braidArt(191, 62, 206, h) + braidArt(179, 72, 188, h);
+    }
+    /* Hijab: one wrap with the face cut out of it (even-odd), so no skin
+       tone or feature has to be repainted, a shaded far side like the
+       clothes, fold lines, and a small studio pin. It covers the hair,
+       ears, neck and chest; whatever top is worn stays as modest as it
+       was underneath. */
+    s += '<path fill-rule="evenodd" d="M160 21 C186 21 197 41 196 69 C195 88 200 104 207 122 ' +
+      'C213 140 214 162 206 178 C194 192 178 198 160 198 C142 198 126 192 114 178 C106 162 107 140 113 122 ' +
+      'C120 104 125 88 124 69 C123 41 134 21 160 21 Z ' +
+      'M160 40 C173 40 182 52 182 70 C182 89 173 102 160 102 C147 102 138 89 138 70 C138 52 147 40 160 40 Z" fill="' + h.base + '"/>';
+    s += '<path d="M196 69 C195 88 200 104 207 122 C213 140 214 162 206 178 C198 188 188 194 178 197 ' +
+      'C191 168 191 128 187 94 C185 72 184 46 177 29 C190 35 197 50 196 69 Z" fill="' + tone(h.base, -0.2) + '"/>';
+    s += '<path d="M138 30 C131 40 127 56 128 78 C129 104 122 132 120 160 C114 140 118 112 123 88 ' +
+      'C121 58 127 38 138 30 Z" fill="' + h.hi + '" opacity=".65"/>';
+    s += '<path d="M160 40 C173 40 182 52 182 70 C182 89 173 102 160 102 C147 102 138 89 138 70 ' +
+      'C138 52 147 40 160 40 Z" fill="none" stroke="' + h.strand + '" stroke-width="3"/>';
+    s += '<g fill="none" stroke="' + h.strand + '" stroke-width="2.4" stroke-linecap="round" opacity=".9">' +
+      '<path d="M135 54 C140 37 149 29 160 29 C171 29 180 37 185 54"/>' +
+      '<path d="M140 108 C150 116 170 116 180 108"/>' +
+      '<path d="M136 122 C132 144 132 168 138 188"/><path d="M184 122 C188 144 188 168 182 188"/>' +
+      '<path d="M160 118 C160 144 160 170 160 194"/></g>';
+    s += '<circle cx="189" cy="100" r="5" fill="' + MARIGOLD + '"/><circle cx="187.4" cy="98.4" r="1.7" fill="rgba(255,255,255,.8)"/>';
+    return s;
+  }
+
+  function headArt(look) {
+    var p = look.skin, s = '';
+    s += '<ellipse cx="135.5" cy="72" rx="4.4" ry="7.6" fill="' + p.shade + '"/>' +
+      '<ellipse cx="184.5" cy="72" rx="4.4" ry="7.6" fill="' + p.shade + '"/>' +
+      '<ellipse cx="135.5" cy="72" rx="2.2" ry="4.6" fill="' + p.deep + '" opacity=".7"/>' +
+      '<ellipse cx="184.5" cy="72" rx="2.2" ry="4.6" fill="' + p.deep + '" opacity=".7"/>';
     /* face with a jaw, lit from the left like the clothes */
     s += '<path d="M160 33 C177 33 186 46 185 63 C184 79 180 91 171 97 C166 100 154 100 149 97 ' +
-      'C140 91 136 79 135 63 C134 46 143 33 160 33 Z" fill="' + SKIN + '"/>';
-    s += '<path d="M160 33 C146 33 137 43 136 60 C135 77 139 91 148 98 C142 78 142 53 150 37 Z" fill="' + SKIN_LIGHT + '" opacity=".85"/>';
-    s += '<path d="M185 63 C184 79 180 91 171 97 C177 78 178 55 173 39 C181 44 185 52 185 63 Z" fill="' + SKIN_SHADE + '" opacity=".85"/>';
-    s += '<ellipse cx="148" cy="79" rx="5.5" ry="3.4" fill="' + SKIN_HI + '" opacity=".45"/>';
-    /* light facial hair along the jaw and upper lip */
-    s += '<path d="M138 73 C140 88 145 96 152 99 C157 101 163 101 168 99 C175 96 180 88 182 73 ' +
-      'C180 86 175 92 168 94 C163 96 157 96 152 94 C145 92 140 86 138 73 Z" fill="#1c130c" opacity=".30"/>';
-    s += '<path d="M150 85 C155 83 165 83 170 85 C165 88 155 88 150 85 Z" fill="#1c130c" opacity=".18"/>';
-    /* short hair, a little fuller on top with a clean fade at the sides */
-    s += '<path d="M134 66 C131 42 143 28 160 28 C177 28 189 42 186 66 C185 60 184 56 182 52 ' +
-      'C178 47 170 45 160 45 C150 45 142 47 138 52 C136 56 135 60 134 66 Z" fill="' + HAIR + '"/>';
-    s += '<path d="M134 66 C135 58 137 52 140 49 C138 56 138 62 139 68 Z M186 66 C185 58 183 52 180 49 ' +
-      'C182 56 182 62 181 68 Z" fill="#241a12"/>';
-    s += '<path d="M140 43 C146 34 155 31 164 31 C153 34 146 39 142 47 Z" fill="#3a2c1f"/>';
-    s += '<g fill="none" stroke="#2e2318" stroke-width="1.4" opacity=".9">' +
-      '<path d="M147 37 C153 33 161 32 169 33"/><path d="M143 43 C151 38 163 37 173 39"/>' +
-      '<path d="M152 31.5 C158 29.5 166 29.5 172 31"/></g>';
-    s += '<g fill="none" stroke="#1a130d" stroke-width="2.8" stroke-linecap="round">' +
+      'C140 91 136 79 135 63 C134 46 143 33 160 33 Z" fill="' + p.base + '"/>';
+    s += '<path d="M160 33 C146 33 137 43 136 60 C135 77 139 91 148 98 C142 78 142 53 150 37 Z" fill="' + p.light + '" opacity=".85"/>';
+    s += '<path d="M185 63 C184 79 180 91 171 97 C177 78 178 55 173 39 C181 44 185 52 185 63 Z" fill="' + p.shade + '" opacity=".85"/>';
+    s += '<ellipse cx="148" cy="79" rx="5.5" ry="3.4" fill="' + p.hi + '" opacity=".45"/>';
+    if (look.c.facialHair && look.c.hair !== 'hijab') {
+      /* light facial hair along the jaw and upper lip */
+      s += '<path d="M138 73 C140 88 145 96 152 99 C157 101 163 101 168 99 C175 96 180 88 182 73 ' +
+        'C180 86 175 92 168 94 C163 96 157 96 152 94 C145 92 140 86 138 73 Z" fill="' + look.hair.facial + '" opacity=".30"/>';
+      s += '<path d="M150 85 C155 83 165 83 170 85 C165 88 155 88 150 85 Z" fill="' + look.hair.facial + '" opacity=".18"/>';
+    }
+    s += hairFrontArt(look);
+    s += '<g fill="none" stroke="' + look.hair.brow + '" stroke-width="2.8" stroke-linecap="round">' +
       '<path d="M141 63 C146 60 153 60 157 62"/><path d="M163 62 C167 60 174 60 179 63"/></g>';
     [149.5, 170.5].forEach(function (x) {
       s += '<path d="M' + (x - 5.8) + ' 70 C' + (x - 3) + ' 67.4 ' + (x + 3) + ' 67.4 ' + (x + 5.8) + ' 70 ' +
@@ -925,39 +1170,41 @@
         '<circle cx="' + (x + 1.1) + '" cy="68.7" r=".95" fill="#fff"/>' +
         '<path d="M' + (x - 5.8) + ' 70 C' + (x - 3) + ' 67.4 ' + (x + 3) + ' 67.4 ' + (x + 5.8) + ' 70" fill="none" stroke="#241408" stroke-width="1.8"/>';
     });
-    s += '<path d="M160 69 C159 75 158 79 156 82 C158 85 162 85 164 82 C162 79 161 75 160 69 Z" fill="' + SKIN_SHADE + '" opacity=".65"/>';
-    s += '<path d="M158 70 C157 75 157 79 158 82" fill="none" stroke="' + SKIN_HI + '" stroke-width="1.8"/>';
-    s += '<g fill="' + SKIN_DEEP + '"><ellipse cx="155.5" cy="83.5" rx="2" ry="1.3"/><ellipse cx="164.5" cy="83.5" rx="2" ry="1.3"/></g>';
-    s += '<path d="M151 90 C155 87.8 158 88 160 89 C162 88 165 87.8 169 90 C166 94.6 154 94.6 151 90 Z" fill="#5d3628"/>';
-    s += '<path d="M151 89.6 C156 92 164 92 169 89.6" fill="none" stroke="#33190e" stroke-width="1.6"/>';
-    s += '<path d="M155 93 C158 94.2 162 94.2 165 93" fill="none" stroke="#7d4d39" stroke-width="1.6"/>';
+    s += '<path d="M160 69 C159 75 158 79 156 82 C158 85 162 85 164 82 C162 79 161 75 160 69 Z" fill="' + p.shade + '" opacity=".65"/>';
+    s += '<path d="M158 70 C157 75 157 79 158 82" fill="none" stroke="' + p.hi + '" stroke-width="1.8"/>';
+    s += '<g fill="' + p.deep + '"><ellipse cx="155.5" cy="83.5" rx="2" ry="1.3"/><ellipse cx="164.5" cy="83.5" rx="2" ry="1.3"/></g>';
+    s += '<path d="M151 90 C155 87.8 158 88 160 89 C162 88 165 87.8 169 90 C166 94.6 154 94.6 151 90 Z" fill="' + p.lip + '"/>';
+    s += '<path d="M151 89.6 C156 92 164 92 169 89.6" fill="none" stroke="' + p.lipLine + '" stroke-width="1.6"/>';
+    s += '<path d="M155 93 C158 94.2 162 94.2 165 93" fill="none" stroke="' + p.lipHi + '" stroke-width="1.6"/>';
     return s;
   }
 
   /* Bare arms and hands. Left wrist y=272, fingertips y=308; the right
      elbow bends in, so that wrist sits higher at y=265. */
-  function armSkinArt() {
+  function armSkinArt(look) {
+    var p = look.skin;
     return '<path d="M112 118 C98 120 88 132 85 150 C82 174 82 196 85 214 C87 238 90 256 93 272 ' +
-      'L107 274 C105 250 104 230 105 213 C108 190 113 166 120 148 C124 135 123 121 112 118 Z" fill="' + SKIN + '"/>' +
+      'L107 274 C105 250 104 230 105 213 C108 190 113 166 120 148 C124 135 123 121 112 118 Z" fill="' + p.base + '"/>' +
       '<path d="M112 118 C98 120 88 132 85 150 C82 174 82 196 85 214 C87 238 90 256 93 272 L99 273 ' +
-      'C94 220 94 158 104 121 Z" fill="' + SKIN_LIGHT + '" opacity=".8"/>' +
-      '<path d="M120 148 C113 166 108 190 105 213 C104 230 105 250 107 274 L102 274 C100 224 105 172 114 136 Z" fill="' + SKIN_SHADE + '" opacity=".8"/>' +
+      'C94 220 94 158 104 121 Z" fill="' + p.light + '" opacity=".8"/>' +
+      '<path d="M120 148 C113 166 108 190 105 213 C104 230 105 250 107 274 L102 274 C100 224 105 172 114 136 Z" fill="' + p.shade + '" opacity=".8"/>' +
       '<path d="M208 118 C222 120 232 132 235 150 C238 174 238 194 235 210 C231 232 226 252 221 268 ' +
-      'L207 265 C211 242 214 226 215 210 C212 188 207 165 200 148 C196 135 197 121 208 118 Z" fill="' + SKIN + '"/>' +
+      'L207 265 C211 242 214 226 215 210 C212 188 207 165 200 148 C196 135 197 121 208 118 Z" fill="' + p.base + '"/>' +
       '<path d="M208 118 C222 120 232 132 235 150 C238 174 238 194 235 210 C231 232 226 252 221 268 L215 267 ' +
-      'C222 218 222 156 214 121 Z" fill="' + SKIN_SHADE + '" opacity=".8"/>' +
-      '<path d="M200 148 C207 165 212 188 215 210 C214 226 211 242 207 265 L203 264 C208 218 204 172 195 140 Z" fill="' + SKIN_LIGHT + '" opacity=".55"/>' +
-      '<g fill="none" stroke="' + SKIN_DEEP + '" stroke-width="1.7" opacity=".55" stroke-linecap="round">' +
+      'C222 218 222 156 214 121 Z" fill="' + p.shade + '" opacity=".8"/>' +
+      '<path d="M200 148 C207 165 212 188 215 210 C214 226 211 242 207 265 L203 264 C208 218 204 172 195 140 Z" fill="' + p.light + '" opacity=".55"/>' +
+      '<g fill="none" stroke="' + p.deep + '" stroke-width="1.7" opacity=".55" stroke-linecap="round">' +
       '<path d="M85 210 C92 214 99 215 105 213"/><path d="M216 207 C223 210 230 209 235 205"/></g>';
   }
-  function handArt() {
+  function handArt(look) {
+    var p = look.skin;
     return '<path d="M93 270 C91 283 91 295 93 302 C95 308 100 310 104 308 C108 306 109 301 109 294 ' +
-      'L110 286 C113 291 116 292 117 289 C118 283 114 274 108 269 C103 266 97 266 93 270 Z" fill="' + SKIN + '"/>' +
-      '<path d="M93 270 C91 283 91 295 93 302 C94 306 96 308 99 309 C96 296 96 281 98 268 Z" fill="' + SKIN_LIGHT + '" opacity=".75"/>' +
+      'L110 286 C113 291 116 292 117 289 C118 283 114 274 108 269 C103 266 97 266 93 270 Z" fill="' + p.base + '"/>' +
+      '<path d="M93 270 C91 283 91 295 93 302 C94 306 96 308 99 309 C96 296 96 281 98 268 Z" fill="' + p.light + '" opacity=".75"/>' +
       '<path d="M221 263 C224 276 224 288 222 295 C220 301 215 303 211 301 C207 299 206 294 206 287 ' +
-      'L205 280 C202 285 199 286 198 283 C197 277 201 268 207 263 C212 260 217 260 221 263 Z" fill="' + SKIN + '"/>' +
-      '<path d="M221 263 C224 276 224 288 222 295 C221 299 219 301 216 302 C219 289 219 275 217 262 Z" fill="' + SKIN_SHADE + '" opacity=".7"/>' +
-      '<g stroke="' + SKIN_DEEP + '" stroke-width="1.2" opacity=".6" fill="none" stroke-linecap="round">' +
+      'L205 280 C202 285 199 286 198 283 C197 277 201 268 207 263 C212 260 217 260 221 263 Z" fill="' + p.base + '"/>' +
+      '<path d="M221 263 C224 276 224 288 222 295 C221 299 219 301 216 302 C219 289 219 275 217 262 Z" fill="' + p.shade + '" opacity=".7"/>' +
+      '<g stroke="' + p.deep + '" stroke-width="1.2" opacity=".6" fill="none" stroke-linecap="round">' +
       '<path d="M98 290 V304"/><path d="M103 291 V306"/><path d="M107 290 V302"/>' +
       '<path d="M211 284 V298"/><path d="M216 285 V300"/><path d="M220 284 V296"/></g>';
   }
@@ -2175,7 +2422,154 @@
     return '';
   }
 
-  function characterSVG(equipped, label) {
+  /* ---------- body, build and height ----------
+     The clothes are some fifteen hundred lines of art cut to one set of
+     body landmarks, so a second body is not a second wardrobe. Instead
+     the whole finished figure, garments, prints, clips, straps, hands
+     and all, passes through one smooth width profile: x moves toward or
+     away from the centre line by a factor that depends only on y. A
+     point on a sleeve and the point of arm under it share a y, so they
+     move together and nothing can drift off a seam, out of a clip or
+     away from a wrist. The profile is 1 at the head and back to 1 at
+     the ankles, so hats, glasses and shoes always fit exactly, and it
+     changes slowly enough that prints and lettering do not visibly
+     stretch (the widest case, a fuller feminine hip, is about 18%).
+     Masculine at average build is the identity and skips the warp
+     altogether, which is what keeps the original character byte for
+     byte. Height is one ordinary SVG scale of the figure (never the
+     scene) anchored at the soles, a little more vertical than
+     horizontal, so a shorter person is shorter rather than just a
+     smaller copy. Modest clothes stay modest in every body: the profile
+     moves shoulders, waist and hips, and adds no new cutouts, hems or
+     emphasis to any garment. */
+  var BODY_PROFILES = {
+    masculine: [[0, 1]],
+    neutral: [[88, 1], [112, .965], [170, .955], [225, .95], [268, 1.015], [330, 1.01], [420, 1], [540, 1]],
+    feminine: [[88, 1], [110, .90], [165, .91], [220, .87], [262, 1.04], [300, 1.065], [380, 1.015], [470, 1], [540, 1]]
+  };
+  var BUILD_PROFILES = {
+    slim: [[92, 1], [118, .94], [230, .925], [320, .94], [430, .97], [485, 1], [540, 1]],
+    average: [[0, 1]],
+    fuller: [[92, 1], [118, 1.09], [230, 1.13], [320, 1.10], [430, 1.045], [485, 1], [540, 1]]
+  };
+  var HEIGHT_SCALES = {
+    shorter: { x: .965, y: .905 }, average: { x: .985, y: .955 }, taller: null
+  };
+  function profileAt(points, y) {
+    if (y <= points[0][0]) return points[0][1];
+    for (var i = 1; i < points.length; i++) {
+      if (y <= points[i][0]) {
+        var a = points[i - 1], b = points[i];
+        /* smoothstep, so the silhouette has no kink at a landmark */
+        var t = (y - a[0]) / (b[0] - a[0]);
+        return a[1] + (b[1] - a[1]) * t * t * (3 - 2 * t);
+      }
+    }
+    return points[points.length - 1][1];
+  }
+  function characterScaleAt(character, y) {
+    var c = sanitizeCharacter(character);
+    return profileAt(BODY_PROFILES[c.body], y) * profileAt(BUILD_PROFILES[c.build], y);
+  }
+  function warpNum(n) { return String(Math.round(n * 100) / 100); }
+
+  /* Rewrite one path in absolute commands with every point warped.
+     Handles the full command set (the art uses M C L H V Z and the odd
+     relative v, l and h) including implicit repeats and S/T reflection.
+     H and V become L, because a vertical line's two ends sit at
+     different widths. Stroke widths are left alone on purpose: a seam
+     is a seam at any build. */
+  function warpPath(d, warpX) {
+    var tokens = d.match(/[MLHVCSQTAZmlhvcsqtaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+    var out = '', i = 0, cmd = '', cur = [0, 0], start = [0, 0], cubic = null, quad = null;
+    function num() { return parseFloat(tokens[i++]); }
+    function pt(rel) { var x = num(), y = num(); return rel ? [cur[0] + x, cur[1] + y] : [x, y]; }
+    function w(p) { return warpNum(warpX(p[0], p[1])) + ' ' + warpNum(p[1]); }
+    while (i < tokens.length) {
+      if (/[A-Za-z]/.test(tokens[i])) cmd = tokens[i++];
+      else if (cmd === 'M') cmd = 'L';
+      else if (cmd === 'm') cmd = 'l';
+      var rel = cmd === cmd.toLowerCase(), k = cmd.toUpperCase(), a, b, p;
+      if (k === 'Z') { out += 'Z'; cur = start.slice(); cubic = quad = null; continue; }
+      if (k === 'M') { p = pt(rel); cur = start = p; out += 'M' + w(p) + ' '; cubic = quad = null; }
+      else if (k === 'L') { p = pt(rel); cur = p; out += 'L' + w(p) + ' '; cubic = quad = null; }
+      else if (k === 'H') { p = [(rel ? cur[0] : 0) + num(), cur[1]]; cur = p; out += 'L' + w(p) + ' '; cubic = quad = null; }
+      else if (k === 'V') { p = [cur[0], (rel ? cur[1] : 0) + num()]; cur = p; out += 'L' + w(p) + ' '; cubic = quad = null; }
+      else if (k === 'C' || k === 'S') {
+        a = k === 'C' ? pt(rel) : (cubic ? [2 * cur[0] - cubic[0], 2 * cur[1] - cubic[1]] : cur.slice());
+        b = pt(rel); p = pt(rel);
+        out += 'C' + w(a) + ' ' + w(b) + ' ' + w(p) + ' ';
+        cur = p; cubic = b; quad = null;
+      } else if (k === 'Q' || k === 'T') {
+        a = k === 'Q' ? pt(rel) : (quad ? [2 * cur[0] - quad[0], 2 * cur[1] - quad[1]] : cur.slice());
+        p = pt(rel);
+        out += 'Q' + w(a) + ' ' + w(p) + ' ';
+        cur = p; quad = a; cubic = null;
+      } else if (k === 'A') {
+        var rx = num(), ry = num(), rot = num(), large = num(), sweep = num();
+        p = pt(rel);
+        out += 'A' + warpNum(rx * (warpX(260, p[1]) - 160) / 100) + ' ' + warpNum(ry) + ' ' + rot + ' ' +
+          large + ' ' + sweep + ' ' + w(p) + ' ';
+        cur = p; cubic = quad = null;
+      } else { i++; }
+    }
+    return out.trim();
+  }
+
+  /* Warp a finished figure. Rects take the width at their own middle
+     (a print band or a pocket), circles keep their radius so buttons
+     and beads stay round, ellipses and polygon points follow the
+     profile, lettering moves but is never stretched, and a rotation
+     keeps its angle around its warped centre. Gradients are object
+     bounding box and need nothing. */
+  function warpFigure(svg, character) {
+    var c = sanitizeCharacter(character);
+    if (c.body === 'masculine' && c.build === 'average') return svg;
+    function scaleAt(y) { return characterScaleAt(c, y); }
+    function warpX(x, y) { return 160 + (x - 160) * scaleAt(y); }
+    function attr(tag, name) {
+      var m = tag.match(new RegExp(' ' + name + '="(-?[\\d.]+)"'));
+      return m ? parseFloat(m[1]) : null;
+    }
+    function set(tag, name, value) {
+      return tag.replace(new RegExp(' ' + name + '="-?[\\d.]+"'),
+        ' ' + name + '="' + warpNum(value) + '"');
+    }
+    svg = svg.replace(/ d="([^"]+)"/g, function (m, d) { return ' d="' + warpPath(d, warpX) + '"'; });
+    svg = svg.replace(/<rect [^>]*\/>/g, function (tag) {
+      var x = attr(tag, 'x'), y = attr(tag, 'y'), wdt = attr(tag, 'width'), hgt = attr(tag, 'height');
+      if (x === null || y === null || wdt === null) return tag;
+      var mid = y + (hgt || 0) / 2;
+      tag = set(tag, 'x', warpX(x, mid));
+      tag = set(tag, 'width', wdt * scaleAt(mid));
+      if (attr(tag, 'rx') !== null) tag = set(tag, 'rx', attr(tag, 'rx') * scaleAt(mid));
+      return tag;
+    });
+    svg = svg.replace(/<(?:circle|ellipse) [^>]*\/>/g, function (tag) {
+      var cx = attr(tag, 'cx'), cy = attr(tag, 'cy');
+      if (cx === null || cy === null) return tag;
+      tag = set(tag, 'cx', warpX(cx, cy));
+      if (attr(tag, 'rx') !== null) tag = set(tag, 'rx', attr(tag, 'rx') * scaleAt(cy));
+      return tag;
+    });
+    svg = svg.replace(/ points="([^"]+)"/g, function (m, points) {
+      return ' points="' + points.trim().split(/\s+/).map(function (pair) {
+        var xy = pair.split(',').map(Number);
+        return warpNum(warpX(xy[0], xy[1])) + ',' + warpNum(xy[1]);
+      }).join(' ') + '"';
+    });
+    svg = svg.replace(/<text [^>]*>/g, function (tag) {
+      var x = attr(tag, 'x'), y = attr(tag, 'y');
+      return x === null || y === null ? tag : set(tag, 'x', warpX(x, y));
+    });
+    svg = svg.replace(/transform="rotate\((-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\)"/g,
+      function (m, angle, cx, cy) {
+        return 'transform="rotate(' + angle + ' ' + warpNum(warpX(Number(cx), Number(cy))) + ' ' + cy + ')"';
+      });
+    return svg;
+  }
+
+  function characterSVG(equipped, label, character) {
     /* Unknown or mismatched ids fall back to the free default, so a
        damaged save still draws a whole person. */
     var eq = {};
@@ -2183,6 +2577,7 @@
       var id = equipped && equipped[slot];
       eq[slot] = ITEMS[id] && ITEMS[id].slot === slot ? id : DEFAULT_EQUIPPED[slot];
     });
+    var look = lookOf(character);
     var u = ++svgSeq;
     var a = topArtOf(eq.top), bottom = artOf(eq.bottoms) || { k: 'jeans' };
     var ctx = { u: u, sheen: 'sheen' + u, torso: 'torso' + u, sleeveL: 'sl' + u, sleeveR: 'sr' + u, legL: 'll' + u, legR: 'lr' + u };
@@ -2198,21 +2593,31 @@
       '<clipPath id="' + ctx.sleeveR + '"><path d="' + sleevePath('R', bulk) + '"/></clipPath>' +
       '<clipPath id="' + ctx.legL + '"><path d="' + legPathSide('L', w) + '"/></clipPath>' +
       '<clipPath id="' + ctx.legR + '"><path d="' + legPathSide('R', w) + '"/></clipPath></defs>';
-    return '<svg viewBox="0 0 320 540" role="img" aria-label="' + escapeHtml(label || 'Your character') + '">' +
-      defs + backgroundArt(eq.background, ctx) + auraArt(eq.aura) +
-      '<ellipse cx="160" cy="516" rx="82" ry="10" fill="rgba(6,10,8,.34)"/>' +
-      '<ellipse cx="160" cy="515" rx="50" ry="7" fill="rgba(6,10,8,.30)"/>' +
-      backpackArt(eq.backpack, ctx) +
+    /* The scene is never warped or scaled, only the person in it. The
+       clips travel with the figure so a print still ends at its seam,
+       and the shadow stays on the floor at every height. */
+    var figure = backpackArt(eq.backpack, ctx) +
       legArt(eq.bottoms, ctx) +
       shoeArt(eq.shoes, ctx) +
-      neckArt() + armSkinArt() +
+      hairBackArt(look) +
+      neckArt(look) + armSkinArt(look) +
       topArt(a, ctx) +
       (a.short ? '' : sleeveArt(a, 'L', ctx) + sleeveArt(a, 'R', ctx)) +
-      handArt() +
+      handArt(look) +
       strapArt(eq.backpack, ctx) +
       accessoryArt(eq.accessory, ctx) +
-      headArt() + hatArt(eq.hat) + glassesArt(eq.glasses) +
-      auraFrameArt(eq.aura) +
+      headArt(look) + hatArt(eq.hat) + glassesArt(eq.glasses);
+    var height = HEIGHT_SCALES[look.c.height];
+    var person = '<ellipse cx="160" cy="516" rx="82" ry="10" fill="rgba(6,10,8,.34)"/>' +
+      '<ellipse cx="160" cy="515" rx="50" ry="7" fill="rgba(6,10,8,.30)"/>' +
+      warpFigure(figure, look.c);
+    if (height) {
+      person = '<g transform="translate(160 516) scale(' + height.x + ' ' + height.y +
+        ') translate(-160 -516)">' + person + '</g>';
+    }
+    return '<svg viewBox="0 0 320 540" role="img" aria-label="' + escapeHtml(label || 'Your character') + '">' +
+      warpFigure(defs, look.c) + backgroundArt(eq.background, ctx) + auraArt(eq.aura) +
+      person + auraFrameArt(eq.aura) +
       '</svg>';
   }
 
@@ -2325,7 +2730,7 @@
         'exchange it for coins, and dress up your character.</p>' +
         '<div class="card">' + levelBar() + '</div>' +
       '</div>' +
-      '<div class="hero-character">' + characterSVG(save.equipped) + '</div></section>' +
+      '<div class="hero-character">' + characterSVG(save.equipped, undefined, save.character) + '</div></section>' +
 
       '<section class="section"><h2>Pick a quiz</h2><div class="mode-grid">' +
         modes().map(function (m) {
@@ -2703,7 +3108,7 @@
     }
     var preview = Object.assign({}, save.equipped);
     preview[item.slot] = item.id;
-    return '<div class="item-preview">' + characterSVG(preview, 'Character wearing ' + item.name) + '</div>';
+    return '<div class="item-preview">' + characterSVG(preview, 'Character wearing ' + item.name, save.character) + '</div>';
   }
 
   function itemCard(item) {
@@ -2749,7 +3154,7 @@
     app.innerHTML =
       '<h1 tabindex="-1">Shop</h1>' +
       '<p class="muted">Cosmetics and power-ups, everything earned by studying. No real money, no random packs.</p>' +
-      '<section class="shop-top"><div class="hero-character">' + characterSVG(save.equipped) + '</div>' +
+      '<section class="shop-top"><div class="hero-character">' + characterSVG(save.equipped, undefined, save.character) + '</div>' +
       '<div class="card exchange-card"><h2>Exchange XP for coins</h2>' +
       '<p><strong>10 XP = 5 coins.</strong> You have <strong>' + save.xpBalance + ' spendable XP</strong> and <strong>' +
       save.coins + ' coins</strong>. Your level runs on lifetime XP, so exchanging never lowers it.</p>' +
@@ -2765,6 +3170,9 @@
       (blocks ? '' : '<p class="small muted" style="margin:12px 0 0">Answer a few questions first. A correct answer is 10 XP before streak bonuses.</p>') +
       '</div></section>' +
 
+      '<p class="small muted">Skin tone, hair, body, build and height are free and live on your ' +
+      'profile, not in the shop. <button type="button" class="link-btn" data-action="nav" ' +
+      'data-screen="profile">Customize your character</button></p>' +
       renderPowerupShelf() +
       '<div class="filter-row" role="group" aria-label="Shop categories">' +
         [{ id: 'all', label: 'Everything' }].concat(SLOTS).map(function (s) {
@@ -2785,12 +3193,70 @@
                     : '<div class="card"><h2>Nothing here yet</h2><p style="margin:0">No items match that category and rarity. Try another rarity.</p></div>');
   }
 
+  /* ---------- character customizer (profile) ----------
+     Free traits, kept well away from the shop's prices: no coins, no XP,
+     no rarity, and the preview beside the controls is the real figure
+     in whatever is equipped, so a person sees their own clothes fit
+     before they leave the page. Every choice is a labelled button, so
+     colour is never the only thing saying what a swatch is. */
+  function traitButton(key, value, label, pressed, swatch, aria) {
+    return '<button type="button" class="trait-btn" data-action="character" data-key="' + key +
+      '" data-value="' + value + '" aria-pressed="' + !!pressed + '"' +
+      (aria ? ' aria-label="' + escapeHtml(aria) + '"' : '') + '>' +
+      (swatch ? '<span class="trait-swatch" style="background:' + swatch + '" aria-hidden="true"></span>' : '') +
+      '<span>' + escapeHtml(label) + '</span></button>';
+  }
+  function traitGroup(label, buttons, note) {
+    return '<div class="trait-group"><h3>' + label + '</h3>' +
+      (buttons ? '<div class="trait-row" role="group" aria-label="' + label + '">' + buttons + '</div>' : '') +
+      (note ? '<p class="small muted trait-note">' + note + '</p>' : '') + '</div>';
+  }
+  function renderCustomizer() {
+    var c = sanitizeCharacter(save.character);
+    var hijab = c.hair === 'hijab';
+    return '<section class="section card customizer" id="customizer"><h2>Your character</h2>' +
+      '<p class="muted"><strong>Always free.</strong> This is who your character is, not something to ' +
+      'buy, so nothing here costs coins or XP and nothing is locked. Pick the traits that fit you. ' +
+      'Your clothes, hats and bags are cut to the body you pick, and your choice is saved on this ' +
+      'device and carried in your backup code.</p>' +
+      '<div class="customizer-grid"><div class="profile-character">' +
+        characterSVG(save.equipped, 'Your character as customized', c) + '</div><div>' +
+      traitGroup('Skin tone', SKIN_TONES.map(function (t, i) {
+        return traitButton('skin', t.id, String(i + 1), c.skin === t.id, t.base,
+          'Skin tone ' + (i + 1) + ' of ' + SKIN_TONES.length +
+          (i === 0 ? ', lightest' : i === SKIN_TONES.length - 1 ? ', deepest' : ''));
+      }).join('')) +
+      traitGroup('Hair', CHARACTER_OPTIONS.hair.map(function (o) {
+        return traitButton('hair', o.id, o.label, c.hair === o.id);
+      }).join('')) +
+      traitGroup(hijab ? 'Hijab colour' : 'Hair colour', HAIR_COLORS.map(function (t) {
+        return traitButton('hairColor', t.id, t.label, c.hairColor === t.id, t.base);
+      }).join('')) +
+      traitGroup('Body', CHARACTER_OPTIONS.body.map(function (o) {
+        return traitButton('body', o.id, o.label, c.body === o.id);
+      }).join('')) +
+      traitGroup('Build', CHARACTER_OPTIONS.build.map(function (o) {
+        return traitButton('build', o.id, o.label, c.build === o.id);
+      }).join('')) +
+      traitGroup('Height', CHARACTER_OPTIONS.height.map(function (o) {
+        return traitButton('height', o.id, o.label, c.height === o.id);
+      }).join('')) +
+      (hijab
+        ? traitGroup('Facial hair', '', 'Not shown with a hijab. Your setting is kept for other styles.')
+        : traitGroup('Facial hair',
+            traitButton('facialHair', 'on', 'On', c.facialHair) +
+            traitButton('facialHair', 'off', 'Off', !c.facialHair))) +
+      '<div class="btn-row"><button type="button" class="btn secondary small-btn" ' +
+        'data-action="character-reset">Back to the original character</button></div>' +
+      '</div></div></section>';
+  }
+
   /* ---------- profile and settings ---------- */
   function renderProfile() {
     var accuracy = save.totalAnswered ? Math.round(save.totalCorrect / save.totalAnswered * 100) + '%' : '—';
     app.innerHTML =
       '<h1 tabindex="-1">Profile</h1>' +
-      '<section class="profile-grid"><div class="profile-character">' + characterSVG(save.equipped) + '</div>' +
+      '<section class="profile-grid"><div class="profile-character">' + characterSVG(save.equipped, undefined, save.character) + '</div>' +
       '<div><div class="card">' + levelBar() + '</div>' +
       '<div class="kv-grid" style="margin-top:14px">' +
         kv(save.lifetimeXP, 'lifetime XP') + kv(save.xpBalance, 'spendable XP') +
@@ -2805,6 +3271,8 @@
         }).join('') + '</ul>' +
       '<div class="btn-row"><button type="button" class="btn secondary small-btn" data-action="nav" data-screen="shop">Change the look</button></div></div>' +
       '</div></section>' +
+
+      renderCustomizer() +
 
       (save.history.length
         ? '<section class="section card"><h2>Quiz history</h2><ul class="history-list">' +
@@ -3072,6 +3540,19 @@
       if (changed.ok) persist();
       render();
       if (changed.ok && changed.equipped && ITEMS[el.getAttribute('data-id')].slot === 'effect') celebrate(70);
+      return;
+    }
+    if (action === 'character' || action === 'character-reset') {
+      var key = el.getAttribute('data-key'), value = el.getAttribute('data-value');
+      if (action === 'character-reset') save.character = Object.assign({}, DEFAULT_CHARACTER);
+      else if (!setCharacterOption(save, key, key === 'facialHair' ? value === 'on' : value)) return;
+      persist(); render();
+      /* The page was rebuilt under the finger: put focus back on the
+         same control instead of dropping it at the top. */
+      var again = action === 'character-reset'
+        ? app.querySelector('[data-action="character-reset"]')
+        : app.querySelector('[data-action="character"][data-key="' + key + '"][data-value="' + value + '"]');
+      if (again) again.focus({ preventScroll: true });
       return;
     }
     if (action === 'copy-backup') {
