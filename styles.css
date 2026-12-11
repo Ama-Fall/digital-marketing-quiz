@@ -83,6 +83,61 @@
   --accent-3: #ff9678; --grid: rgba(245, 238, 221, .045); --wash-1: rgba(233, 180, 76, .10); --wash-2: rgba(127, 208, 192, .08);
 }
 
+:root[data-theme="coral-night"] {
+  --bg:#1d1210; --surface:#2a1b17; --surface-2:#392620; --ink:#f9e8dd; --muted:#e0c2b2; --line:#6b4638;
+  --accent:#ff9a7a; --accent-ink:#331105; --accent-2:#8fe3d0; --accent-3:#a8c8ff; --gold:#f4c95d; --gold-bg:#453312;
+  --good:#82e6ae; --good-bg:#173625; --bad:#ffb09c; --bad-bg:#4d2116; --header:#150c0a; --header-ink:#f9e8dd;
+  --header-muted:#d8b7a6; --header-gold:#ff9a7a; --term-bg:#4a2b20; --shadow:0 10px 28px rgba(0,0,0,.3);
+  --focus:#a8c8ff; --grid:rgba(249,232,221,.045); --wash-1:rgba(255,122,82,.18); --wash-2:rgba(143,227,208,.09);
+}
+:root[data-theme="olive-campaign"] {
+  --bg:#171a10; --surface:#222617; --surface-2:#2f341f; --ink:#f2eed8; --muted:#d3d0ae; --line:#59603c;
+  --accent:#cde86b; --accent-ink:#202806; --accent-2:#ffb08f; --accent-3:#a8c8ff; --gold:#f4c95d; --gold-bg:#403510;
+  --good:#8fe8ae; --good-bg:#173625; --bad:#ffb09c; --bad-bg:#472216; --header:#101208; --header-ink:#f2eed8;
+  --header-muted:#c9c69e; --header-gold:#cde86b; --term-bg:#39411f; --shadow:0 10px 28px rgba(0,0,0,.3);
+  --focus:#a8c8ff; --grid:rgba(242,238,216,.045); --wash-1:rgba(205,232,107,.12); --wash-2:rgba(255,122,82,.10);
+}
+:root[data-theme="newsprint"] {
+  --bg:#f4ead6; --surface:#fffaf0; --surface-2:#eadbbd; --ink:#2b2118; --muted:#5c4a36; --line:#cbb48d;
+  --accent:#8f2f12; --accent-ink:#ffffff; --accent-2:#145c4d; --accent-3:#1d4e7a; --gold:#6e4a05; --gold-bg:#f0d9a0;
+  --good:#12603c; --good-bg:#ddefd8; --bad:#941c0e; --bad-bg:#f8d9cf; --header:#2b2118; --header-ink:#f8f1e3;
+  --header-muted:#d8c6a8; --header-gold:#c9f16f; --term-bg:#ead9b8; --shadow:0 4px 16px rgba(74,52,24,.16);
+  --focus:#1d4e7a; --grid:rgba(43,33,24,.06); --wash-1:rgba(143,47,18,.08); --wash-2:rgba(20,92,77,.07);
+}
+:root[data-theme="cobalt-poster"] {
+  --bg:#0d1830; --surface:#162544; --surface-2:#1f335c; --ink:#eaf0ff; --muted:#c2d2f2; --line:#3a558c;
+  --accent:#a8c8ff; --accent-ink:#0a1a38; --accent-2:#ffb08f; --accent-3:#8fe3d0; --gold:#ffd166; --gold-bg:#2c3358;
+  --good:#82e6ae; --good-bg:#123527; --bad:#ffb0a5; --bad-bg:#472233; --header:#081020; --header-ink:#eaf0ff;
+  --header-muted:#aebfe2; --header-gold:#ffd166; --term-bg:#243a68; --shadow:0 10px 28px rgba(0,0,0,.32);
+  --focus:#ffd166; --grid:rgba(234,240,255,.06); --wash-1:rgba(255,122,82,.13); --wash-2:rgba(143,227,208,.09);
+}
+:root[data-theme="burgundy-press"] {
+  --bg:#211014; --surface:#2f181e; --surface-2:#402129; --ink:#f9e9e4; --muted:#e3c0ba; --line:#6e3d47;
+  --accent:#ff9d8a; --accent-ink:#380f08; --accent-2:#8fe3d0; --accent-3:#b6ccff; --gold:#f4c95d; --gold-bg:#453012;
+  --good:#82e6ae; --good-bg:#173625; --bad:#ffb09c; --bad-bg:#4d1d16; --header:#170a0e; --header-ink:#f9e9e4;
+  --header-muted:#d8aca4; --header-gold:#f4c95d; --term-bg:#4d2731; --shadow:0 10px 28px rgba(0,0,0,.32);
+  --focus:#b6ccff; --grid:rgba(249,233,228,.045); --wash-1:rgba(255,122,82,.14); --wash-2:rgba(143,227,208,.08);
+}
+:root[data-theme="neon-billboard"] {
+  --bg:#0c1414; --surface:#14201f; --surface-2:#1d2f2c; --ink:#eafff6; --muted:#b8d8cd; --line:#33554e;
+  --accent:#4ff0c0; --accent-ink:#04241a; --accent-2:#ffb08f; --accent-3:#a8c8ff; --gold:#ffd166; --gold-bg:#38300f;
+  --good:#82e6ae; --good-bg:#123527; --bad:#ffb09c; --bad-bg:#472216; --header:#070d0d; --header-ink:#eafff6;
+  --header-muted:#a4c6ba; --header-gold:#4ff0c0; --term-bg:#1d4038; --shadow:0 10px 28px rgba(0,0,0,.35);
+  --focus:#ffb08f; --grid:rgba(234,255,246,.05); --wash-1:rgba(79,240,192,.13); --wash-2:rgba(255,122,82,.11);
+}
+/* Rarity is written out as a word; the edge colour is only a second cue. */
+.rarity { display:inline-block; margin-top:5px; padding:2px 9px 2px 7px; border-radius:999px;
+  background:var(--surface-2); color:var(--ink); border:1px solid var(--line); border-left:6px solid var(--muted);
+  font-size:.74rem; font-weight:850; letter-spacing:.05em; text-transform:uppercase; }
+.rarity-rare { border-left-color:var(--accent-3); }
+.rarity-epic { border-left-color:var(--accent-2); }
+.rarity-legendary { border-left-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+.shop-controls { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin:4px 0 16px; }
+.shop-controls label { display:grid; gap:4px; font-size:.85rem; font-weight:800; color:var(--muted); }
+.shop-controls select { min-height:44px; max-width:100%; padding:8px 36px 8px 13px; border-radius:999px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-weight:750; }
+.shop-controls .small { padding-bottom:12px; }
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {

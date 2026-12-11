@@ -53,11 +53,14 @@
     { id: 'effect', label: 'Effects' },
     { id: 'flame', label: 'Streak flame' },
     { id: 'top', label: 'Tops' },
+    { id: 'bottoms', label: 'Bottoms' },
     { id: 'hat', label: 'Hats' },
     { id: 'glasses', label: 'Glasses' },
     { id: 'shoes', label: 'Shoes' },
-    { id: 'backpack', label: 'Backpacks' },
-    { id: 'background', label: 'Backgrounds' }
+    { id: 'backpack', label: 'Bags' },
+    { id: 'accessory', label: 'Accessories' },
+    { id: 'background', label: 'Backgrounds' },
+    { id: 'aura', label: 'Auras and frames' }
   ];
 
   /* swatches: theme preview colours. flame: [outer, inner]. */
@@ -122,13 +125,177 @@
     { id: 'bg-mountains', slot: 'background', name: 'Mountains', price: 220, desc: 'Snow peaks over a lake.' },
     { id: 'bg-space', slot: 'background', name: 'Space', price: 380, desc: 'Stars, a planet and moon ground.' }
   ];
+  /* Expansion catalog (Dec 10). Structure informed by game cosmetic
+     shops (clear rarity tiers, separate outfit slots, filterable
+     catalogs), learning app feedback (instant, readable celebration),
+     and streetwear/creator fashion (oversized layers, cargos, statement
+     sneakers, utility bags). All names and art are original: no brands,
+     logos, loot boxes or real money.
+     Economy, from the constants above: a perfect Quick 10 is 141 XP
+     (70 coins after exchange), a perfect 47 question Full Course is
+     881 XP (440 coins). Common 35-70 coins lands in a session or two,
+     Rare 80-160, Epic 170-280, Legendary 290-460 takes repeated study
+     but never more than about one perfect full run plus change.
+     art: k = template, c = main colour, d = shade, a/b = accents. */
+  var MORE_ITEMS = [
+    // themes
+    { id:'coral-night', slot:'theme', name:'Coral Night', price:85, desc:'Warm near black with coral and cream.', swatches:['#1d1210','#f9e8dd','#ff9a7a','#8fe3d0'] },
+    { id:'olive-campaign', slot:'theme', name:'Olive Campaign', price:120, desc:'Olive drafting table, chartreuse and clay.', swatches:['#171a10','#f2eed8','#cde86b','#ff9a7a'] },
+    { id:'newsprint', slot:'theme', name:'Cream Newsprint', price:150, desc:'A bright printed poster in daylight.', swatches:['#f4ead6','#fffaf0','#8f2f12','#145c4d'] },
+    { id:'cobalt-poster', slot:'theme', name:'Cobalt Poster', price:185, desc:'Deep campaign blue with coral proof marks.', swatches:['#0d1830','#eaf0ff','#8fbcff','#ff9a7a'] },
+    { id:'burgundy-press', slot:'theme', name:'Burgundy Press', price:220, desc:'Wine dark press room, cream and mint.', swatches:['#211014','#f9e9e4','#ff9d8a','#8fe3d0'] },
+    { id:'neon-billboard', slot:'theme', name:'Neon Billboard', price:330, desc:'Midnight street, electric mint and coral.', swatches:['#0c1414','#eafff6','#4ff0c0','#ff8f70'] },
+    // answer effects (fire on a correct answer, previewable in the shop)
+    { id:'pixel-rain', slot:'effect', name:'Pixel Rain', price:60, desc:'Campaign pixels tumble down the screen.', art:{k:'pixel',c:'#c9f16f',a:'#ff7a52',b:'#86bdff'} },
+    { id:'poster-pop', slot:'effect', name:'Poster Pop', price:70, desc:'Big poster colour blocks burst outward.', art:{k:'poster',c:'#ff7a52',a:'#c9f16f',b:'#f8f1e3'} },
+    { id:'xp-fountain', slot:'effect', name:'XP Fountain', price:95, desc:'Your XP pops up and floats away.', art:{k:'xp',c:'#c9f16f',a:'#f4c95d',b:'#86bdff'} },
+    { id:'chart-climb', slot:'effect', name:'Chart Climb', price:115, desc:'Results bars climb with a trend line.', art:{k:'chart',c:'#c9f16f',a:'#86bdff',b:'#ff7a52'} },
+    { id:'click-burst', slot:'effect', name:'Click Burst', price:135, desc:'A burst of little click cursors.', art:{k:'click',c:'#f8f1e3',a:'#ff7a52',b:'#c9f16f'} },
+    { id:'ringwave', slot:'effect', name:'Ringwave', price:155, desc:'Clean shockwave rings from the answer.', art:{k:'ring',c:'#86bdff',a:'#c9f16f',b:'#f8f1e3'} },
+    { id:'comet-trails', slot:'effect', name:'Comet Trails', price:185, desc:'Fast comets streak across the top.', art:{k:'comet',c:'#8fd8ff',a:'#f8f1e3',b:'#c9f16f'} },
+    { id:'neon-trails', slot:'effect', name:'Neon Light Trails', price:205, desc:'Mint and coral light ribbons sweep by.', art:{k:'neon',c:'#4ff0c0',a:'#ff7a52',b:'#86bdff'} },
+    { id:'streak-blaze', slot:'effect', name:'Streak Blaze', price:225, desc:'Flames rise higher the longer your streak.', art:{k:'blaze',c:'#ff7a52',a:'#f4c95d',b:'#d9481f'} },
+    { id:'camera-flash', slot:'effect', name:'Camera Flash', price:245, desc:'A soft studio flash and shutter sparks.', art:{k:'flash',c:'#f8f1e3',a:'#86bdff',b:'#f4c95d'} },
+    { id:'lightning-launch', slot:'effect', name:'Lightning Launch', price:270, desc:'Launch day bolts crackle around the answer.', art:{k:'bolt',c:'#f4c95d',a:'#c9f16f',b:'#86bdff'} },
+    { id:'spotlight-pulse', slot:'effect', name:'Spotlight Pulse', price:310, desc:'A premiere spotlight pulses, then fades.', art:{k:'spot',c:'#f4c95d',a:'#f8f1e3',b:'#ff7a52'} },
+    { id:'grand-premiere', slot:'effect', name:'Grand Premiere', price:430, desc:'Stars, ribbons, rings and coins all at once.', art:{k:'grand',c:'#f4c95d',a:'#ff7a52',b:'#4ff0c0'} },
+    // streak flames
+    { id:'flame-lime', slot:'flame', name:'Chartreuse Flame', price:55, desc:'Poster green fire.', flame:['#6f9c12','#c9f16f'] },
+    { id:'flame-crimson', slot:'flame', name:'Crimson Flame', price:85, desc:'Deep red, all business.', flame:['#9c1c2e','#ff8f70'] },
+    { id:'flame-teal', slot:'flame', name:'Teal Flame', price:120, desc:'Cool studio teal.', flame:['#0b6b66','#4ff0c0'] },
+    { id:'flame-magenta', slot:'flame', name:'Magenta Flame', price:175, desc:'Billboard pink heat.', flame:['#a1165e','#ff8fc7'] },
+    { id:'flame-sunset', slot:'flame', name:'Sunset Flame', price:230, desc:'Coral outside, gold at the core.', flame:['#d9481f','#ffd166','#ff8fc7'] },
+    { id:'flame-whitehot', slot:'flame', name:'White Hot Flame', price:320, desc:'Almost too bright to look at.', flame:['#d8b46a','#fff6da'] },
+    { id:'flame-prism', slot:'flame', name:'Prism Flame', price:390, desc:'Blue, mint and coral in one flame.', flame:['#2470c8','#4ff0c0','#ff7a52'] },
+    // tops
+    { id:'headline-tee', slot:'top', name:'Headline Tee', price:40, desc:'Cream tee with rising bars.', art:{k:'tee',c:'#efe3cd',d:'#d3bd94',a:'#d9481f',b:'#145c4d',short:1,emblem:'bars'} },
+    { id:'olive-crew', slot:'top', name:'Olive Crewneck', price:55, desc:'Heavy olive fleece, small chart stitch.', art:{k:'crew',c:'#5c6636',d:'#454e27',a:'#c9f16f'} },
+    { id:'rugby', slot:'top', name:'Striped Rugby', price:70, desc:'Cream and cobalt rugby stripes.', art:{k:'rugby',c:'#efe3cd',d:'#d3bd94',a:'#24508c'} },
+    { id:'flannel', slot:'top', name:'Checker Flannel', price:95, desc:'Rust plaid overshirt with buttons.', art:{k:'flannel',c:'#9c4a2a',d:'#78371d',a:'#3a2a22',b:'#e8c9a0'} },
+    { id:'track-jacket', slot:'top', name:'Track Jacket', price:115, desc:'Cobalt track top with cream stripes.', art:{k:'track',c:'#24508c',d:'#183863',a:'#f0e2c8'} },
+    { id:'windbreaker', slot:'top', name:'Colourblock Windbreaker', price:135, desc:'Teal, coral and cream panels.', art:{k:'wind',c:'#0f766e',d:'#0a554f',a:'#ff7a52',b:'#efe3cd'} },
+    { id:'bomber', slot:'top', name:'Midnight Bomber', price:155, desc:'Dark bomber, ribbed hem, brass zip.', art:{k:'bomber',c:'#262a33',d:'#191c22',a:'#d9a441'} },
+    { id:'utility-overshirt', slot:'top', name:'Utility Overshirt', price:160, desc:'Sand overshirt with four patch pockets.', art:{k:'utility',c:'#c2a273',d:'#a08152',a:'#6d4c33'} },
+    { id:'black-denim', slot:'top', name:'Midnight Denim', price:175, desc:'Black denim over a chartreuse tee.', art:{k:'denim2',c:'#2b2f38',d:'#1d2027',a:'#c9f16f'} },
+    { id:'colour-hoodie', slot:'top', name:'Split Hoodie', price:185, desc:'Half cobalt, half cream, coral hood.', art:{k:'hoodie2',c:'#24508c',d:'#183863',a:'#efe3cd',b:'#ff7a52'} },
+    { id:'puffer', slot:'top', name:'Coral Puffer', price:200, desc:'Big quilted puffer for cold shoot days.', art:{k:'puffer',c:'#d95d38',d:'#b2431f',a:'#2b211c'} },
+    { id:'cable-knit', slot:'top', name:'Cable Knit', price:215, desc:'Burgundy cable knit with a roll neck.', art:{k:'knit',c:'#6e2430',d:'#541a24',a:'#e8c9a0'} },
+    { id:'bowling', slot:'top', name:'Studio Bowling Shirt', price:230, desc:'Mint and charcoal studio panels.', art:{k:'bowling',c:'#7fc9b4',d:'#5da58f',a:'#262a33',short:1} },
+    { id:'long-coat', slot:'top', name:'Long Campaign Coat', price:265, desc:'Charcoal coat that falls past the hips.', art:{k:'coat',c:'#33302b',d:'#23211d',a:'#c9f16f'} },
+    { id:'reflective-jacket', slot:'top', name:'Reflective Night Jacket', price:280, desc:'Black shell, silver bands that catch light.', art:{k:'reflect',c:'#20242c',d:'#15181e',a:'#dfe8f2',b:'#4ff0c0'} },
+    { id:'poster-jacket', slot:'top', name:'Poster Jacket', price:350, desc:'Chartreuse, coral and blue, like the site.', art:{k:'poster',c:'#2b2822',d:'#1d1a16',a:'#c9f16f',b:'#ff7a52'} },
+    { id:'launch-jacket', slot:'top', name:'Launch Night Jacket', price:430, desc:'Cream sleeves, star chest, number 47.', art:{k:'launch',c:'#1d2c4e',s:'#efe3cd',d:'#14203a',sleeveDark:'#cfbd97',a:'#f4c95d',b:'#ff7a52'} },
+    // bottoms (new slot; the original jeans are the free default)
+    { id:'indigo-jeans', slot:'bottoms', name:'Indigo Jeans', price:0, desc:'The original slim dark jeans.', art:{k:'jeans',c:'#2c3850',d:'#24304a'} },
+    { id:'khaki-chinos', slot:'bottoms', name:'Khaki Chinos', price:45, desc:'Clean chinos for client days.', art:{k:'chinos',c:'#c2a273',d:'#a08152'} },
+    { id:'black-jeans', slot:'bottoms', name:'Black Jeans', price:60, desc:'Washed black denim.', art:{k:'jeans',c:'#2b2f38',d:'#1f222a',a:'#8b93a3'} },
+    { id:'olive-cargos', slot:'bottoms', name:'Olive Cargos', price:70, desc:'Six pockets, shoot day ready.', art:{k:'cargo',c:'#5c6636',d:'#454e27'} },
+    { id:'track-pants', slot:'bottoms', name:'Track Pants', price:90, desc:'Cobalt with cream side stripes.', art:{k:'track',c:'#24508c',d:'#183863',a:'#f0e2c8'} },
+    { id:'wide-denim', slot:'bottoms', name:'Wide Denim', price:115, desc:'Relaxed wide leg denim.', art:{k:'jeans',c:'#3d6390',d:'#2e4e73',wide:1} },
+    { id:'cream-trousers', slot:'bottoms', name:'Cream Trousers', price:125, desc:'Pressed cream trousers with a crease.', art:{k:'chinos',c:'#e6d7ba',d:'#c9b48d',crease:1} },
+    { id:'camo-cargos', slot:'bottoms', name:'Camo Cargos', price:155, desc:'Olive camo, big bellows pockets.', art:{k:'camo',c:'#5c6636',d:'#454e27',a:'#33401f',b:'#8a945f'} },
+    { id:'checker-trousers', slot:'bottoms', name:'Checker Trousers', price:185, desc:'Charcoal and cream checks.', art:{k:'checker',c:'#33302b',d:'#23211d',a:'#e6d7ba'} },
+    { id:'pinstripe', slot:'bottoms', name:'Pinstripe Trousers', price:200, desc:'Boardroom pinstripes, street fit.', art:{k:'pinstripe',c:'#262a33',d:'#191c22',a:'#aeb9cc'} },
+    { id:'patchwork', slot:'bottoms', name:'Patchwork Denim', price:230, desc:'Three denims stitched into one pair.', art:{k:'patch',c:'#3d6390',d:'#2e4e73',a:'#7fa3c9',b:'#24365c'} },
+    { id:'reflective-joggers', slot:'bottoms', name:'Reflective Joggers', price:260, desc:'Black joggers, silver night bands.', art:{k:'reflect',c:'#20242c',d:'#15181e',a:'#dfe8f2',jogger:1} },
+    { id:'poster-pants', slot:'bottoms', name:'Poster Panel Pants', price:320, desc:'One coral leg panel, one chartreuse.', art:{k:'poster',c:'#2b2822',d:'#1d1a16',a:'#ff7a52',b:'#c9f16f'} },
+    { id:'launch-cargos', slot:'bottoms', name:'Launch Cargos', price:380, desc:'Navy cargos with gold hardware and stars.', art:{k:'cargo',c:'#1d2c4e',d:'#14203a',a:'#f4c95d',stars:1} },
+    // hats
+    { id:'headband', slot:'hat', name:'Headband', price:35, desc:'Chartreuse band, tied at the side.', art:{k:'band',c:'#a8d63f',d:'#7fa324'} },
+    { id:'flat-cap', slot:'hat', name:'Flat Cap', price:55, desc:'Tweed flat cap, short brim.', art:{k:'flat',c:'#6d5a43',d:'#52432f'} },
+    { id:'coral-cap', slot:'hat', name:'Coral Cap', price:60, desc:'Coral cap with a cream cursor.', art:{k:'cap2',c:'#d95d38',d:'#b2431f',a:'#efe3cd'} },
+    { id:'striped-beanie', slot:'hat', name:'Striped Beanie', price:85, desc:'Cobalt and cream stripes.', art:{k:'beanie2',c:'#24508c',d:'#183863',a:'#efe3cd'} },
+    { id:'beret', slot:'hat', name:'Beret', price:125, desc:'Burgundy beret, slight tilt.', art:{k:'beret',c:'#6e2430',d:'#541a24'} },
+    { id:'fedora', slot:'hat', name:'Fedora', price:150, desc:'Charcoal fedora, coral band.', art:{k:'fedora',c:'#33302b',d:'#23211d',a:'#ff7a52'} },
+    { id:'utility-bucket', slot:'hat', name:'Utility Bucket', price:180, desc:'Olive bucket with a chin cord.', art:{k:'bucket2',c:'#5c6636',d:'#454e27',a:'#2b211c'} },
+    { id:'reflective-cap', slot:'hat', name:'Reflective Cap', price:250, desc:'Black cap, silver reflective panels.', art:{k:'cap2',c:'#20242c',d:'#15181e',a:'#dfe8f2'} },
+    { id:'premiere-crown', slot:'hat', name:'Premiere Crown', price:400, desc:'Tall crown with mint and coral stones.', art:{k:'crown2',c:'#e9b44c',d:'#c98a12',a:'#4ff0c0',b:'#ff7a52'} },
+    // glasses
+    { id:'square-frames', slot:'glasses', name:'Square Frames', price:50, desc:'Bold charcoal squares.', art:{k:'square',c:'#262a33'} },
+    { id:'tortoise', slot:'glasses', name:'Tortoise Frames', price:90, desc:'Warm tortoise rounds.', art:{k:'round2',c:'#8a5a2b',a:'#5a3a17'} },
+    { id:'bluelight', slot:'glasses', name:'Screen Glasses', price:110, desc:'Clear frames with a blue sheen.', art:{k:'square',c:'#9db8cc',a:'rgba(134,189,255,.35)'} },
+    { id:'aviators', slot:'glasses', name:'Aviators', price:150, desc:'Gold wire, green lenses.', art:{k:'aviator',c:'#d9a441',a:'#1d4a3a'} },
+    { id:'geometric', slot:'glasses', name:'Geometric Frames', price:195, desc:'Hexagon frames in coral wire.', art:{k:'hex',c:'#d95d38'} },
+    { id:'shields', slot:'glasses', name:'Reflective Shields', price:240, desc:'One piece mirror shield.', art:{k:'shield',c:'#86bdff',a:'#4ff0c0'} },
+    { id:'poster-frames', slot:'glasses', name:'Poster Frames', price:320, desc:'Chartreuse one side, coral the other.', art:{k:'poster',c:'#a8d63f',a:'#ff7a52'} },
+    // shoes
+    { id:'canvas-shoes', slot:'shoes', name:'Canvas Shoes', price:40, desc:'Olive canvas, cream sole.', art:{k:'canvas',c:'#5c6636',a:'#f0e2c8'} },
+    { id:'teal-runners', slot:'shoes', name:'Teal Runners', price:65, desc:'Teal knit with a coral flash.', art:{k:'runner',c:'#0f766e',a:'#ff7a52'} },
+    { id:'chunky', slot:'shoes', name:'Chunky Sneakers', price:95, desc:'Cream and grey, serious sole.', art:{k:'chunky',c:'#e6d7ba',a:'#8b93a3',b:'#33302b'} },
+    { id:'retro-runners', slot:'shoes', name:'Retro Runners', price:120, desc:'Suede cobalt, gum sole.', art:{k:'runner',c:'#24508c',a:'#efe3cd',sole:'#b07e4a'} },
+    { id:'skate', slot:'shoes', name:'Skate Shoes', price:135, desc:'Padded black skate shoes.', art:{k:'skate',c:'#262a33',a:'#f0e2c8'} },
+    { id:'suede-boots', slot:'shoes', name:'Suede Boots', price:160, desc:'Burgundy suede, crepe sole.', art:{k:'boot',c:'#6e2430',a:'#e6d7ba'} },
+    { id:'colour-kicks', slot:'shoes', name:'Colourblock Kicks', price:185, desc:'Coral, cobalt and cream panels.', art:{k:'colour',c:'#d95d38',a:'#24508c',b:'#efe3cd'} },
+    { id:'reflective-kicks', slot:'shoes', name:'Reflective Kicks', price:220, desc:'Black with silver night flashes.', art:{k:'runner',c:'#20242c',a:'#dfe8f2'} },
+    { id:'high-shine', slot:'shoes', name:'High Shine High Tops', price:260, desc:'Patent burgundy high tops.', art:{k:'high',c:'#6e2430',a:'#f4c95d'} },
+    { id:'lightning-kicks', slot:'shoes', name:'Lightning Kicks', price:330, desc:'Midnight shoes, gold bolts.', art:{k:'bolt',c:'#1d2c4e',a:'#f4c95d'} },
+    { id:'premiere-kicks', slot:'shoes', name:'Premiere Kicks', price:410, desc:'Cream, coral and mint, star studded.', art:{k:'star',c:'#efe3cd',a:'#ff7a52',b:'#0f766e'} },
+    // bags
+    { id:'tote', slot:'backpack', name:'Canvas Tote', price:45, desc:'Cream tote with rising bars.', art:{k:'tote',c:'#e6d7ba',d:'#c9b48d',a:'#d9481f'} },
+    { id:'crossbody', slot:'backpack', name:'Crossbody Bag', price:80, desc:'Small olive crossbody for shoot days.', art:{k:'cross',c:'#5c6636',d:'#454e27',a:'#2b211c'} },
+    { id:'camera-bag', slot:'backpack', name:'Camera Bag', price:120, desc:'Padded charcoal bag, coral flap.', art:{k:'camera',c:'#33302b',d:'#23211d',a:'#ff7a52'} },
+    { id:'duffel', slot:'backpack', name:'Gym Duffel', price:140, desc:'Cobalt duffel at your side.', art:{k:'duffel',c:'#24508c',d:'#183863',a:'#f0e2c8'} },
+    { id:'denim-pack', slot:'backpack', name:'Denim Pack', price:160, desc:'Denim pack with tan straps.', art:{k:'pack',c:'#3d6390',d:'#2e4e73',a:'#c8a45c'} },
+    { id:'reflective-pack', slot:'backpack', name:'Reflective Pack', price:200, desc:'Black pack, silver bands.', art:{k:'pack',c:'#20242c',d:'#15181e',a:'#dfe8f2'} },
+    { id:'poster-pack', slot:'backpack', name:'Poster Pack', price:240, desc:'Split coral and chartreuse panels.', art:{k:'posterpack',c:'#ff7a52',d:'#2b2822',a:'#c9f16f'} },
+    { id:'hard-case', slot:'backpack', name:'Creator Hard Case', price:280, desc:'Ribbed case for camera gear.', art:{k:'case',c:'#262a33',d:'#191c22',a:'#4ff0c0'} },
+    { id:'launch-pack', slot:'backpack', name:'Launch Pack', price:370, desc:'Navy pack, gold stars, coral roll top.', art:{k:'pack',c:'#1d2c4e',d:'#14203a',a:'#f4c95d',stars:1} },
+    // accessories (new slot)
+    { id:'accessory-none', slot:'accessory', name:'No Accessory', price:0, desc:'Keep it clean.' },
+    { id:'watch', slot:'accessory', name:'Studio Watch', price:50, desc:'Dark watch, chartreuse hands.', art:{k:'watch',c:'#262a33',a:'#c9f16f'} },
+    { id:'bracelets', slot:'accessory', name:'Bracelet Set', price:60, desc:'Coral, cream and teal bands.', art:{k:'brace',c:'#ff7a52',a:'#efe3cd',b:'#0f766e'} },
+    { id:'lanyard', slot:'accessory', name:'Crew Lanyard', price:70, desc:'Event crew badge on a cobalt strap.', art:{k:'lanyard',c:'#24508c',a:'#efe3cd',b:'#d9481f'} },
+    { id:'scarf', slot:'accessory', name:'Striped Scarf', price:90, desc:'Cream scarf, coral ends.', art:{k:'scarf',c:'#e6d7ba',a:'#d95d38'} },
+    { id:'pin-set', slot:'accessory', name:'Pin Set', price:105, desc:'Bars, cursor and star enamel pins.', art:{k:'pins',c:'#c9f16f',a:'#ff7a52',b:'#86bdff'} },
+    { id:'chain', slot:'accessory', name:'Gold Chain', price:130, desc:'A clean gold chain.', art:{k:'chain',c:'#e9b44c'} },
+    { id:'belt-bag', slot:'accessory', name:'Belt Bag', price:150, desc:'Black belt bag, mint zip.', art:{k:'beltbag',c:'#20242c',a:'#4ff0c0'} },
+    { id:'camera', slot:'accessory', name:'Creator Camera', price:190, desc:'Camera on a strap, ready to film.', art:{k:'camera',c:'#262a33',a:'#86bdff',b:'#ff7a52'} },
+    { id:'headphones', slot:'accessory', name:'Headphones', price:215, desc:'Around the neck between takes.', art:{k:'phones',c:'#262a33',a:'#ff7a52'} },
+    { id:'cursor-pendant', slot:'accessory', name:'Cursor Pendant', price:270, desc:'Gold click cursor on a chain.', art:{k:'pendant',c:'#e9b44c',a:'#ff7a52'} },
+    { id:'medallion', slot:'accessory', name:'Spotlight Medallion', price:360, desc:'Big star medallion for launch night.', art:{k:'medal',c:'#e9b44c',a:'#0f766e'} },
+    // backgrounds
+    { id:'bg-billboard', slot:'background', name:'Billboard Street', price:95, desc:'Your campaign, twenty feet tall.', art:{k:'billboard'} },
+    { id:'bg-rooftop', slot:'background', name:'Rooftop Dusk', price:135, desc:'Water tower, string lights, skyline.', art:{k:'rooftop'} },
+    { id:'bg-library', slot:'background', name:'Library', price:160, desc:'Tall shelves and a warm lamp.', art:{k:'library'} },
+    { id:'bg-beach', slot:'background', name:'Beach Shoot', price:180, desc:'Sea, sand and a striped umbrella.', art:{k:'beach'} },
+    { id:'bg-subway', slot:'background', name:'Subway Platform', price:205, desc:'Tiles, poster frames and a train.', art:{k:'subway'} },
+    { id:'bg-stadium', slot:'background', name:'Stadium Lights', price:240, desc:'Floodlights over a green pitch.', art:{k:'stadium'} },
+    { id:'bg-neon', slot:'background', name:'Neon Studio', price:275, desc:'Dark studio, mint and coral tubes.', art:{k:'neon'} },
+    { id:'bg-gallery', slot:'background', name:'Poster Gallery', price:320, desc:'Framed campaign posters on cream.', art:{k:'gallery'} },
+    { id:'bg-premiere', slot:'background', name:'Premiere Marquee', price:440, desc:'Marquee bulbs and a coral carpet.', art:{k:'premiere'} },
+    // auras and frames (new slot)
+    { id:'aura-none', slot:'aura', name:'No Aura', price:0, desc:'Just the scene.' },
+    { id:'aura-frame', slot:'aura', name:'Poster Frame', price:70, desc:'Chartreuse, coral and blue proof strip.', art:{k:'frame'} },
+    { id:'aura-halftone', slot:'aura', name:'Halftone Halo', price:120, desc:'Printed dots fading behind you.', art:{k:'halftone'} },
+    { id:'aura-sunburst', slot:'aura', name:'Sunburst', price:175, desc:'Warm rays from behind the shoulders.', art:{k:'sunburst'} },
+    { id:'aura-film', slot:'aura', name:'Film Strip', price:210, desc:'Film sprockets down both sides.', art:{k:'film'} },
+    { id:'aura-ring', slot:'aura', name:'Neon Ring', price:255, desc:'A mint ring light, creator style.', art:{k:'ring'} },
+    { id:'aura-spotlight', slot:'aura', name:'Spotlight', price:300, desc:'One beam, centre stage.', art:{k:'spot'} },
+    { id:'aura-grand', slot:'aura', name:'Grand Halo', price:410, desc:'Gold rings, stars and poster sparks.', art:{k:'grand'} }
+  ];
+  CATALOG = CATALOG.concat(MORE_ITEMS);
+  /* Rarity is a label, never colour alone. Bands match the prices above
+     and the original catalog, whose ids and prices are untouched. */
+  function rarityOf(item) {
+    if (item.price >= 290) return 'Legendary';
+    if (item.price >= 170) return 'Epic';
+    if (item.price >= 80) return 'Rare';
+    return 'Common';
+  }
+  CATALOG.forEach(function (it) { it.rarity = rarityOf(it); });
+  CATALOG.sort(function (x, y) {
+    var sx = SLOTS.map(function (s) { return s.id; }).indexOf(x.slot);
+    var sy = SLOTS.map(function (s) { return s.id; }).indexOf(y.slot);
+    return sx - sy || x.price - y.price || x.name.localeCompare(y.name);
+  });
   var ITEMS = {};
   CATALOG.forEach(function (it) { ITEMS[it.id] = it; });
 
   var DEFAULT_EQUIPPED = {
     theme: 'studio', effect: 'classic', flame: 'flame-classic', top: 'tee',
     hat: 'hat-none', glasses: 'glasses-none', shoes: 'sneakers',
-    backpack: 'backpack-none', background: 'bg-studio'
+    backpack: 'backpack-none', background: 'bg-studio',
+    bottoms: 'indigo-jeans', accessory: 'accessory-none', aura: 'aura-none'
   };
 
   /* ================= save shape ================= */
@@ -367,7 +534,7 @@
     buyItem: buyItem, equipItem: equipItem,
     encodeBackup: encodeBackup, decodeBackup: decodeBackup,
     escapeHtml: escapeHtml, termMatcher: termMatcher, linkTerms: linkTerms,
-    shuffle: shuffle, characterSVG: characterSVG
+    shuffle: shuffle, characterSVG: characterSVG, rarityOf: rarityOf
   };
   root.DMQ = DMQ;
   if (typeof module !== 'undefined' && module.exports) module.exports = DMQ;
@@ -386,7 +553,8 @@
     var c = (ITEMS[flameId] && ITEMS[flameId].flame) || ['#e4572e', '#f6b73c'];
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' +
       '<path d="M12 2c1 4-1 6-3 8.2C7.2 12.2 6 13.8 6 16a6 6 0 0 0 12 0c0-2.4-1.2-4-2.4-5.8-.4 1.2-1.1 2-2.1 2.6C14 9 13.6 5 12 2z" fill="' + c[0] + '"/>' +
-      '<path d="M12 21.5a3.4 3.4 0 0 1-3.4-3.4c0-1.5.8-2.5 1.7-3.6.7-.9 1.4-1.8 1.7-3.2 1.6 1.4 3.4 3.7 3.4 6.8A3.4 3.4 0 0 1 12 21.5z" fill="' + c[1] + '"/></svg>';
+      '<path d="M12 21.5a3.4 3.4 0 0 1-3.4-3.4c0-1.5.8-2.5 1.7-3.6.7-.9 1.4-1.8 1.7-3.2 1.6 1.4 3.4 3.7 3.4 6.8A3.4 3.4 0 0 1 12 21.5z" fill="' + c[1] + '"/>' +
+      (c[2] ? '<circle cx="12" cy="17.5" r="2.2" fill="' + c[2] + '"/>' : '') + '</svg>';
   }
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -401,6 +569,208 @@
     return pts.join(' ');
   }
 
+  /* ---------- expansion art (parametric, original) ---------- */
+  function artOf(id) { return (ITEMS[id] && ITEMS[id].art) || null; }
+  function newBackgroundArt(k) {
+    switch (k) {
+      case 'billboard': return '<rect width="320" height="540" fill="#2b3245"/><circle cx="282" cy="52" r="18" fill="#f0e2c8"/>' +
+        '<g fill="#1d2333"><rect x="0" y="300" width="58" height="180"/><rect x="268" y="280" width="52" height="200"/></g>' +
+        '<rect x="42" y="58" width="236" height="150" rx="8" fill="#f8f1e3"/><rect x="42" y="58" width="236" height="14" fill="#c9f16f"/>' +
+        '<rect x="132" y="58" width="70" height="14" fill="#ff7a52"/><rect x="202" y="58" width="76" height="14" fill="#86bdff"/>' +
+        '<g><rect x="66" y="150" width="26" height="40" fill="#33302b"/><rect x="102" y="128" width="26" height="62" fill="#86bdff"/><rect x="138" y="102" width="26" height="88" fill="#a8d63f"/></g>' +
+        '<path d="M62 142l52-24 46-26 44-8" stroke="#262a33" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+        '<path d="M216 118v58l15-12 10 20 12-6-10-19h20z" fill="#d9481f"/>' +
+        '<rect x="152" y="208" width="16" height="150" fill="#4a4f5c"/><rect y="478" width="320" height="62" fill="#22252e"/>' +
+        '<path d="M0 512h320" stroke="#f4c95d" stroke-width="5" stroke-dasharray="26 20"/>';
+      case 'rooftop': return '<rect width="320" height="540" fill="#e89a6b"/><circle cx="160" cy="300" r="58" fill="#f7cf8f"/>' +
+        '<g fill="#4a4260"><rect x="0" y="300" width="70" height="180"/><rect x="250" y="286" width="70" height="194"/><rect x="62" y="350" width="44" height="130"/><rect x="216" y="360" width="40" height="120"/></g>' +
+        '<g fill="#f6d488">' + [16,36,268,292,76,230].map(function(x,i){return [330,368,406].map(function(y,j){return (i+j)%2?'<rect x="'+x+'" y="'+y+'" width="8" height="11"/>':'';}).join('');}).join('') + '</g>' +
+        '<g><path d="M252 286l8-70h44l8 70z" fill="#6d4c33"/><path d="M256 216l26-22 26 22z" fill="#54391f"/><path d="M262 286l-8 60M302 286l8 60" stroke="#54391f" stroke-width="6"/></g>' +
+        '<path d="M0 96q80 44 160 18t160-8" stroke="#3a2a22" stroke-width="3" fill="none"/>' +
+        '<g fill="#ffe08a">' + [24,68,112,156,200,244,288].map(function(x,i){return '<circle cx="'+x+'" cy="'+(112+((i%3)-1)*8)+'" r="6"/>';}).join('') + '</g>' +
+        '<rect y="474" width="320" height="66" fill="#5b4a45"/><rect y="466" width="320" height="10" fill="#7a6560"/>';
+      case 'library': return '<rect width="320" height="540" fill="#3a2a20"/>' +
+        [70,170,270,370].map(function(y,r){ var books=''; var cols=['#a8402a','#24508c','#5c6636','#d9a441','#6e2430','#0f766e'];
+          for(var i=0;i<16;i++){ if(i>6&&i<10) continue; books+='<rect x="'+(12+i*19)+'" y="'+(y-62+((i+r)%3)*5)+'" width="14" height="'+(62-((i+r)%3)*5)+'" fill="'+cols[(i+r)%6]+'"/>'; }
+          return books+'<rect x="4" y="'+y+'" width="312" height="10" fill="#6d4c33"/>'; }).join('') +
+        '<circle cx="282" cy="438" r="34" fill="#f4c95d" opacity=".28"/><path d="M262 452l10-34h20l10 34z" fill="#e9b44c"/><rect x="279" y="452" width="6" height="34" fill="#2b211c"/>' +
+        '<rect y="486" width="320" height="54" fill="#2b1e16"/>';
+      case 'beach': return '<rect width="320" height="540" fill="#a9d8e8"/><circle cx="52" cy="56" r="24" fill="#f7e3a1"/>' +
+        '<g fill="#eef7f9"><ellipse cx="230" cy="60" rx="44" ry="13"/><ellipse cx="130" cy="36" rx="28" ry="9"/></g>' +
+        '<rect y="300" width="320" height="110" fill="#2e8aa8"/><g stroke="#cfeef5" stroke-width="5" stroke-linecap="round"><path d="M10 330h58M210 348h76M30 378h44M240 390h52"/></g>' +
+        '<path d="M0 402q90-16 170-6t150 4v140H0z" fill="#eed9a8"/>' +
+        '<g><path d="M238 470l26-150" stroke="#6d4c33" stroke-width="6"/><path d="M196 340q68-58 124-6-20 8-34 0-14 10-28 0-14 10-30 0-16 8-32 6z" fill="#ff7a52"/><path d="M232 306q10 16 12 34M282 304q-6 18-4 34" stroke="#f8f1e3" stroke-width="10" fill="none"/></g>' +
+        '<g fill="#d9bd8f"><ellipse cx="52" cy="500" rx="34" ry="8"/><ellipse cx="278" cy="520" rx="28" ry="7"/></g>';
+      case 'subway': return '<rect width="320" height="540" fill="#cfd6d2"/>' +
+        '<g stroke="#aeb8b2" stroke-width="2">' + [60,110,160,210,260,310,360].map(function(y){return '<path d="M0 '+y+'h320"/>';}).join('') + '</g>' +
+        '<rect width="320" height="42" fill="#24508c"/><g fill="#f8f1e3"><circle cx="38" cy="21" r="13"/><rect x="64" y="15" width="120" height="12" rx="6"/></g>' +
+        '<g><rect x="14" y="70" width="76" height="110" fill="#262a33"/><rect x="22" y="78" width="60" height="10" fill="#c9f16f"/><rect x="30" y="132" width="12" height="32" fill="#86bdff"/><rect x="48" y="112" width="12" height="52" fill="#ff7a52"/></g>' +
+        '<g><rect x="232" y="70" width="76" height="110" fill="#f8f1e3" stroke="#8b93a3" stroke-width="4"/><circle cx="270" cy="112" r="24" fill="#ff7a52"/><rect x="246" y="150" width="48" height="8" fill="#33302b"/></g>' +
+        '<rect y="386" width="320" height="92" fill="#8b93a3"/><g fill="#cfe0ea">' + [12,66,240,282].map(function(x){return '<rect x="'+x+'" y="404" width="34" height="38" rx="6"/>';}).join('') + '</g>' +
+        '<rect y="448" width="320" height="12" fill="#24508c"/><rect y="478" width="320" height="62" fill="#6e7683"/><path d="M0 486h320" stroke="#f4c95d" stroke-width="8" stroke-dasharray="16 10"/>';
+      case 'stadium': return '<rect width="320" height="540" fill="#1d2c4e"/>' +
+        '<g fill="#2b3d68"><path d="M0 190q160-50 320 0v170H0z"/></g>' +
+        '<g>' + [220,258,296,334].map(function(y,r){var s='';for(var i=0;i<22;i++){s+='<circle cx="'+(10+i*14)+'" cy="'+(y+((i+r)%2)*7)+'" r="3.4" fill="'+['#f0e2c8','#ff9a7a','#86bdff','#c9f16f'][(i+r)%4]+'"/>';}return s;}).join('') + '</g>' +
+        '<g><rect x="22" y="46" width="8" height="150" fill="#8b93a3"/><rect x="290" y="46" width="8" height="150" fill="#8b93a3"/>' +
+        '<g fill="#fff3c8">' + [0,1,2].map(function(r){return [0,1,2,3].map(function(c){return '<circle cx="'+(6+c*15)+'" cy="'+(34+r*16)+'" r="6"/><circle cx="'+(272+c*15)+'" cy="'+(34+r*16)+'" r="6"/>';}).join('');}).join('') + '</g></g>' +
+        '<rect y="392" width="320" height="148" fill="#2f6b3e"/><g stroke="#eaf3ec" stroke-width="4" fill="none"><path d="M0 430h320"/><ellipse cx="160" cy="500" rx="72" ry="24"/></g>';
+      case 'neon': return '<rect width="320" height="540" fill="#141216"/>' +
+        '<g fill="none" stroke-linecap="round"><rect x="36" y="54" width="248" height="360" rx="120" stroke="#4ff0c0" stroke-width="6" opacity=".9"/>' +
+        '<rect x="56" y="74" width="208" height="320" rx="100" stroke="#ff7a52" stroke-width="4"/>' +
+        '<path d="M18 150h44M258 150h44M18 330h44M258 330h44" stroke="#86bdff" stroke-width="5"/></g>' +
+        '<g fill="#f8f1e3"><rect x="24" y="452" width="10" height="34"/><rect x="42" y="436" width="10" height="50" fill="#4ff0c0"/><rect x="268" y="442" width="10" height="44" fill="#ff7a52"/></g>' +
+        '<rect y="486" width="320" height="54" fill="#1e1a20"/><path d="M0 486h320" stroke="#4ff0c0" stroke-width="3"/>';
+      case 'gallery': return '<rect width="320" height="540" fill="#efe3cd"/><rect y="478" width="320" height="62" fill="#c9b48d"/>' +
+        '<g><rect x="16" y="62" width="82" height="118" fill="#262a33" stroke="#6d4c33" stroke-width="6"/><circle cx="57" cy="108" r="24" fill="#c9f16f"/><rect x="30" y="148" width="54" height="8" fill="#f8f1e3"/></g>' +
+        '<g><rect x="222" y="62" width="82" height="118" fill="#f8f1e3" stroke="#6d4c33" stroke-width="6"/><path d="M236 160l22-54 16 30 14-44" stroke="#d9481f" stroke-width="7" fill="none"/><rect x="236" y="76" width="54" height="9" fill="#24508c"/></g>' +
+        '<g><rect x="24" y="226" width="64" height="84" fill="#24508c" stroke="#6d4c33" stroke-width="5"/><polygon points="'+starPoints(56,262,20,8)+'" fill="#f4c95d"/></g>' +
+        '<g><rect x="234" y="226" width="64" height="84" fill="#ff7a52" stroke="#6d4c33" stroke-width="5"/><path d="M258 244v42l11-9 7 15 9-5-7-14h15z" fill="#f8f1e3"/></g>' +
+        '<g fill="#33302b"><rect x="40" y="30" width="34" height="8" rx="4"/><rect x="246" y="30" width="34" height="8" rx="4"/></g>';
+      case 'premiere': return '<rect width="320" height="540" fill="#241318"/>' +
+        '<rect x="28" y="36" width="264" height="118" rx="12" fill="#3a1d24" stroke="#e9b44c" stroke-width="5"/>' +
+        '<g fill="#ffe08a">' + (function(){var s='';for(var i=0;i<12;i++){s+='<circle cx="'+(48+i*20.5)+'" cy="50" r="5"/><circle cx="'+(48+i*20.5)+'" cy="140" r="5"/>';}return s;})() + '</g>' +
+        '<polygon points="'+starPoints(160,95,30,12)+'" fill="#f4c95d"/>' +
+        '<g fill="#5a2430"><path d="M0 154h54l-10 330H0z"/><path d="M320 154h-54l10 330h44z"/></g>' +
+        '<g stroke="#7a3442" stroke-width="5"><path d="M18 170l-4 300M38 170l-4 300M302 170l4 300M282 170l4 300"/></g>' +
+        '<path d="M92 540l34-90h68l34 90z" fill="#b03a2a"/><path d="M126 450h68" stroke="#e9b44c" stroke-width="5"/>' +
+        '<g fill="#e9b44c"><circle cx="86" cy="452" r="7"/><circle cx="234" cy="452" r="7"/><rect x="83" y="452" width="6" height="58"/><rect x="231" y="452" width="6" height="58"/></g>';
+      default: return '';
+    }
+  }
+  function auraArt(id) {
+    var a = artOf(id); if (!a) return '';
+    switch (a.k) {
+      case 'halftone': var s=''; for(var r=0;r<9;r++) for(var c=0;c<9;c++){ var x=52+c*27,y=52+r*27,dd=Math.hypot(x-160,y-160); if(dd<150) s+='<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(1.5,7-dd/26).toFixed(1)+'" fill="#ff7a52" opacity=".55"/>'; } return s;
+      case 'sunburst': var rays=''; for(var i=0;i<16;i++){ var an=i*Math.PI/8; rays+='<path d="M160 210 L'+(160+210*Math.cos(an)).toFixed(0)+' '+(210+210*Math.sin(an)).toFixed(0)+' L'+(160+210*Math.cos(an+.14)).toFixed(0)+' '+(210+210*Math.sin(an+.14)).toFixed(0)+'z" fill="#f4c95d" opacity=".30"/>'; } return rays+'<circle cx="160" cy="210" r="86" fill="#f7cf8f" opacity=".45"/>';
+      case 'ring': return '<circle cx="160" cy="205" r="118" fill="none" stroke="#4ff0c0" stroke-width="10" opacity=".35"/><circle cx="160" cy="205" r="118" fill="none" stroke="#d8fff2" stroke-width="4"/>';
+      case 'spot': return '<path d="M160 0l-118 500h236z" fill="#fff3c8" opacity=".30"/><ellipse cx="160" cy="505" rx="112" ry="18" fill="#fff3c8" opacity=".45"/>';
+      case 'grand': return '<circle cx="160" cy="205" r="126" fill="none" stroke="#e9b44c" stroke-width="5"/><circle cx="160" cy="205" r="106" fill="none" stroke="#ff7a52" stroke-width="3" stroke-dasharray="4 10"/>' +
+        [[42,90],[278,84],[30,300],[292,310],[160,42]].map(function(p,i){return '<polygon points="'+starPoints(p[0],p[1],i===4?16:12,6)+'" fill="'+(i%2?'#4ff0c0':'#f4c95d')+'"/>';}).join('');
+      default: return '';
+    }
+  }
+  function auraFrameArt(id) {
+    var a = artOf(id); if (!a) return '';
+    if (a.k === 'frame') return '<rect x="5" y="5" width="310" height="530" fill="none" stroke="#f8f1e3" stroke-width="5"/>' +
+      '<rect width="122" height="14" fill="#c9f16f"/><rect x="122" width="96" height="14" fill="#ff7a52"/><rect x="218" width="102" height="14" fill="#86bdff"/>';
+    if (a.k === 'film') { var s='<rect width="26" height="540" fill="#191c22"/><rect x="294" width="26" height="540" fill="#191c22"/>';
+      for(var y=14;y<540;y+=38) s+='<rect x="7" y="'+y+'" width="12" height="18" rx="3" fill="#f0e2c8"/><rect x="301" y="'+y+'" width="12" height="18" rx="3" fill="#f0e2c8"/>'; return s; }
+    return '';
+  }
+  function newTopDetails(a, clip, folds) {
+    var C=function(inner){return '<g clip-path="url(#'+clip+')">'+inner+'</g>';};
+    var zip='<path d="M160 116v158" stroke="'+a.d+'" stroke-width="5"/><path d="M160 116v158" stroke="'+(a.a||'#ddd')+'" stroke-width="2" stroke-dasharray="4 4"/>';
+    var collar='<path d="M145 113q15 10 30 0l-2 8q-13 8-26 0z" fill="'+a.d+'"/>';
+    switch(a.k){
+      case 'tee': return folds+collar+'<g><rect x="136" y="184" width="11" height="26" fill="'+a.b+'"/><rect x="152" y="168" width="11" height="42" fill="#24508c"/><rect x="168" y="150" width="11" height="60" fill="'+a.a+'"/><path d="M132 178l24-14 22-18" stroke="#262a33" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+      case 'crew': return folds+C('<rect x="110" y="256" width="100" height="18" fill="'+a.d+'"/>')+collar+'<g fill="'+a.a+'"><rect x="178" y="168" width="5" height="12"/><rect x="186" y="160" width="5" height="20"/><rect x="194" y="152" width="5" height="28"/></g>';
+      case 'rugby': return C([150,196,242].map(function(y){return '<rect x="100" y="'+y+'" width="120" height="24" fill="'+a.a+'"/>';}).join(''))+folds+'<path d="M144 110l16 18 16-18-6-4-10 10-10-10z" fill="#f8f1e3"/>';
+      case 'flannel': return C('<g stroke="'+a.a+'" stroke-width="9" opacity=".55">'+[126,160,194].map(function(x){return '<path d="M'+x+' 108v168"/>';}).join('')+[150,196,242].map(function(y){return '<path d="M100 '+y+'h120"/>';}).join('')+'</g><g stroke="'+a.b+'" stroke-width="2">'+[143,177].map(function(x){return '<path d="M'+x+' 108v168"/>';}).join('')+'</g>')+folds+'<path d="M160 120v152" stroke="'+a.d+'" stroke-width="4"/><g fill="#2b211c">'+[150,182,214,246].map(function(y){return '<circle cx="160" cy="'+y+'" r="3"/>';}).join('')+'</g><path d="M146 110l14 16 14-16 8 6-12 22h-20l-12-22z" fill="'+a.d+'"/>';
+      case 'track': return folds+zip+C('<rect x="110" y="258" width="100" height="16" fill="'+a.d+'"/>')+'<path d="M143 108h34l-3 16h-28z" fill="'+a.d+'"/><path d="M143 114h34" stroke="'+a.a+'" stroke-width="4"/>';
+      case 'wind': return C('<path d="M100 176l120-34v58l-120 30z" fill="'+a.a+'"/><path d="M100 230l120-30v76H100z" fill="'+a.b+'"/>')+folds+zip+'<path d="M142 108h36l-4 18h-28z" fill="'+a.d+'"/>';
+      case 'bomber': return folds+zip+C('<rect x="110" y="252" width="100" height="22" fill="'+a.d+'"/><g stroke="rgba(255,255,255,.18)" stroke-width="2">'+[128,144,176,192].map(function(x){return '<path d="M'+x+' 254v18"/>';}).join('')+'</g>')+'<path d="M124 218l20-8 3 9-20 8zM196 218l-20-8-3 9 20 8z" fill="'+a.d+'"/><path d="M143 110q17 12 34 0l-3 12q-14 8-28 0z" fill="'+a.d+'"/>';
+      case 'utility': return folds+'<path d="M160 122v150" stroke="'+a.d+'" stroke-width="4"/><g fill="'+a.a+'">'+[152,184,216,248].map(function(y){return '<circle cx="160" cy="'+y+'" r="3"/>';}).join('')+'</g>' +
+        [[120,158],[176,158],[120,216],[176,216]].map(function(p){return '<g><rect x="'+p[0]+'" y="'+p[1]+'" width="26" height="30" rx="3" fill="'+a.d+'"/><rect x="'+p[0]+'" y="'+p[1]+'" width="26" height="9" fill="'+a.c+'" stroke="'+a.d+'"/></g>';}).join('')+'<path d="M146 110l14 16 14-16 8 7-12 20h-20l-12-20z" fill="'+a.d+'"/>';
+      case 'denim2': return C('<path d="M143 108h34l5 168h-44z" fill="'+a.a+'"/><path d="M143 108l-5 168h-38V108zM177 108l5 168h38V108z" fill="'+a.c+'"/><g stroke="#aeb9cc" stroke-width="2" stroke-dasharray="5 4"><path d="M140 124l-4 146M180 124l4 146"/></g>')+folds+'<path d="M146 111l-14 6 8 28 9-14zM174 111l14 6-8 28-9-14z" fill="'+a.d+'"/>';
+      case 'hoodie2': return C('<rect x="160" y="104" width="60" height="172" fill="'+a.a+'"/><path d="M132 268l8-38h40l8 38z" fill="'+a.b+'"/>')+folds+'<path d="M141 111q19 14 38 0l-5 16q-14 9-28 0z" fill="'+a.b+'"/><path d="M152 124q-2 18 1 32M168 124q3 17 0 30" stroke="#262a33" stroke-width="3.4" fill="none"/>';
+      case 'puffer': return C('<g stroke="'+a.d+'" stroke-width="6">'+[150,184,218,252].map(function(y){return '<path d="M100 '+y+'q60 12 120 0" fill="none"/>';}).join('')+'</g>')+zip+'<path d="M140 106h40l-4 24h-32z" fill="'+a.d+'"/>';
+      case 'knit': return C('<g stroke="'+a.d+'" stroke-width="5" fill="none">'+[132,160,188].map(function(x){return '<path d="M'+x+' 126q12 18 0 36t0 36 0 36 0 34"/>';}).join('')+'</g>')+folds+'<rect x="144" y="102" width="32" height="20" rx="8" fill="'+a.d+'"/>';
+      case 'bowling': return C('<rect x="100" y="104" width="34" height="172" fill="'+a.a+'"/><rect x="186" y="104" width="34" height="172" fill="'+a.a+'"/>')+folds+'<path d="M160 124v148" stroke="'+a.d+'" stroke-width="4"/><g fill="#262a33">'+[156,188,220,252].map(function(y){return '<circle cx="160" cy="'+y+'" r="3"/>';}).join('')+'</g><path d="M146 110l14 18 14-18 9 7-13 24h-20l-13-24z" fill="'+a.a+'"/>';
+      case 'coat': return '<path d="M116 262h88l8 92q-26 8-52 2-26 6-52-2z" fill="'+a.c+'"/><path d="M160 268v88" stroke="'+a.d+'" stroke-width="5"/>' + folds +
+        C('<path d="M142 108h36l-6 168h-24z" fill="#e6d7ba"/><path d="M142 108l18 48-4 120h-56V108zM178 108l-18 48 4 120h56V108z" fill="'+a.c+'"/>') +
+        '<path d="M146 110l14 48-18 4-12-40zM174 110l-14 48 18 4 12-40z" fill="'+a.d+'"/><rect x="184" y="176" width="14" height="6" fill="'+a.a+'"/>';
+      case 'reflect': return folds+zip+C('<rect x="100" y="178" width="120" height="12" fill="'+a.a+'"/><rect x="100" y="238" width="120" height="12" fill="'+a.a+'"/><rect x="100" y="192" width="120" height="5" fill="'+a.b+'"/>')+'<path d="M142 108h36l-4 18h-28z" fill="'+a.d+'"/>';
+      case 'poster': return C('<rect x="100" y="104" width="40" height="172" fill="'+a.a+'"/><rect x="180" y="104" width="40" height="172" fill="#86bdff"/><rect x="100" y="196" width="120" height="22" fill="'+a.b+'"/>')+folds+zip+collar;
+      case 'launch': return folds+C('<rect x="110" y="254" width="100" height="20" fill="#efe3cd"/><rect x="110" y="261" width="100" height="5" fill="'+a.b+'"/>') +
+        '<path d="M160 124v136" stroke="#efe3cd" stroke-width="4"/><polygon points="'+starPoints(184,172,17,7)+'" fill="'+a.a+'"/>' +
+        '<text x="136" y="226" font-family="Arial,sans-serif" font-size="30" font-weight="bold" fill="'+a.a+'" text-anchor="middle">47</text>' +
+        '<path d="M144 112q16 11 32 0l-3 11q-13 8-26 0z" fill="#efe3cd"/>';
+      default: return folds+collar;
+    }
+  }
+  function accessoryArt(id) {
+    var a=artOf(id); if(!a) return '';
+    switch(a.k){
+      case 'watch': return '<g><rect x="96" y="262" width="20" height="12" rx="5" fill="'+a.c+'" transform="rotate(8 106 268)"/><circle cx="106" cy="268" r="9" fill="#14181e" stroke="#c9ced9" stroke-width="3"/><path d="M106 268v-6M106 268l5 3" stroke="'+a.a+'" stroke-width="2.4"/></g>';
+      case 'brace': return '<g stroke-width="5" fill="none"><path d="M206 258l18 3" stroke="'+a.c+'"/><path d="M205 268l18 3" stroke="'+a.a+'"/><path d="M204 278l18 3" stroke="'+a.b+'"/></g>';
+      case 'lanyard': return '<path d="M148 112l12 74 12-74" stroke="'+a.c+'" stroke-width="6" fill="none"/><g><rect x="141" y="186" width="38" height="52" rx="5" fill="'+a.a+'"/><rect x="141" y="186" width="38" height="12" fill="'+a.b+'"/><circle cx="160" cy="214" r="8" fill="#8b93a3"/><rect x="149" y="228" width="22" height="4" fill="#33302b"/></g>';
+      case 'scarf': return '<path d="M136 108q24-10 48 0l4 22q-28 12-56 0z" fill="'+a.c+'"/><path d="M172 126l16 6-6 78-18-4z" fill="'+a.c+'"/><path d="M166 186l17 4-1 20-18-4z" fill="'+a.a+'"/><g stroke="'+a.a+'" stroke-width="3"><path d="M166 214v12M174 216v12M182 218v10"/></g>';
+      case 'pins': return '<circle cx="132" cy="162" r="10" fill="'+a.c+'"/><circle cx="156" cy="176" r="10" fill="'+a.a+'"/><polygon points="'+starPoints(184,160,12,5)+'" fill="'+a.b+'"/><path d="M152 168v14l4-3 3 6 4-2-3-5h6z" fill="#262a33"/>';
+      case 'chain': return '<path d="M142 112q18 42 36 0" stroke="'+a.c+'" stroke-width="5" fill="none" stroke-dasharray="6 3"/>';
+      case 'beltbag': return '<path d="M118 258h84" stroke="#14181e" stroke-width="8"/><rect x="132" y="252" width="58" height="34" rx="14" fill="'+a.c+'"/><path d="M140 266h42" stroke="'+a.a+'" stroke-width="4" stroke-dasharray="5 3"/>';
+      case 'camera': return '<path d="M144 110l-18 92M176 110l22 92" stroke="#2b211c" stroke-width="5"/><g><rect x="124" y="200" width="74" height="48" rx="8" fill="'+a.c+'"/><rect x="146" y="190" width="30" height="14" rx="4" fill="'+a.c+'"/><circle cx="161" cy="224" r="18" fill="#14181e"/><circle cx="161" cy="224" r="11" fill="'+a.a+'"/><circle cx="157" cy="220" r="4" fill="#eaf4ff"/><circle cx="190" cy="208" r="4" fill="'+a.b+'"/></g>';
+      case 'phones': return '<path d="M136 104q24 34 48 0" stroke="'+a.c+'" stroke-width="7" fill="none"/><rect x="122" y="118" width="20" height="34" rx="9" fill="'+a.c+'"/><rect x="178" y="118" width="20" height="34" rx="9" fill="'+a.c+'"/><rect x="128" y="126" width="8" height="18" rx="4" fill="'+a.a+'"/><rect x="184" y="126" width="8" height="18" rx="4" fill="'+a.a+'"/>';
+      case 'pendant': return '<path d="M142 112q18 46 36 0" stroke="'+a.c+'" stroke-width="4" fill="none"/><path d="M152 150v38l10-8 7 14 8-4-7-13h14z" fill="'+a.a+'" stroke="'+a.c+'" stroke-width="3" stroke-linejoin="round"/>';
+      case 'medal': return '<path d="M144 110l16 58 16-58" stroke="'+a.a+'" stroke-width="9" fill="none"/><circle cx="160" cy="196" r="26" fill="'+a.c+'"/><circle cx="160" cy="196" r="20" fill="none" stroke="#c98a12" stroke-width="3"/><polygon points="'+starPoints(160,196,14,6)+'" fill="#7a5206"/>';
+      default: return '';
+    }
+  }
+
+  function newHatArt(a) {
+    switch(a.k){
+      case 'band': return '<path d="M137 52q23-10 46 0l1 13q-24-9-48 0z" fill="'+a.c+'"/><path d="M183 56l16-6-4 14 12 4-18 8z" fill="'+a.d+'"/>';
+      case 'flat': return '<path d="M136 58q4-24 26-25 20 0 24 18l-8 7z" fill="'+a.c+'"/><ellipse cx="166" cy="62" rx="28" ry="7" fill="'+a.d+'"/><path d="M146 38q16-6 30 2" stroke="'+a.d+'" stroke-width="3" fill="none"/>';
+      case 'cap2': return '<path d="M137 60q1-28 23-29 22 1 23 29z" fill="'+a.c+'"/><path d="M160 31v29M147 35q4 11 4 25M173 35q-4 11-4 25" stroke="'+a.d+'" stroke-width="2.4" fill="none"/><ellipse cx="160" cy="63" rx="28" ry="7.5" fill="'+a.d+'"/><path d="M155 40v14l4-3 3 6 4-2-3-5h6z" fill="'+a.a+'"/>';
+      case 'beanie2': return '<path d="M136 58q0-30 24-31 24 1 24 31z" fill="'+a.c+'"/><path d="M137 44q23-7 46 0l1 8q-24-7-48 0z" fill="'+a.a+'"/><rect x="134" y="52" width="52" height="13" rx="6" fill="'+a.d+'"/>';
+      case 'beret': return '<ellipse cx="166" cy="42" rx="34" ry="15" fill="'+a.c+'" transform="rotate(-7 166 42)"/><path d="M140 54q22-7 44 0l-2 7q-20-6-40 0z" fill="'+a.d+'"/><path d="M160 28v-8" stroke="'+a.d+'" stroke-width="4"/>';
+      case 'fedora': return '<path d="M141 58l4-30q15-7 30 0l4 30z" fill="'+a.c+'"/><rect x="140" y="48" width="40" height="10" fill="'+a.a+'"/><ellipse cx="160" cy="62" rx="42" ry="8" fill="'+a.d+'"/><path d="M150 30q10 6 20 0" stroke="'+a.d+'" stroke-width="4" fill="none"/>';
+      case 'bucket2': return '<path d="M141 60l4-27q15-6 30 0l4 27z" fill="'+a.c+'"/><rect x="150" y="42" width="20" height="14" fill="'+a.d+'"/><path d="M122 62q38-8 76 0 5 10-7 12-31 6-62 0-12-2-7-12z" fill="'+a.d+'"/><path d="M132 70q2 22 12 30M188 70q-2 22-12 30" stroke="'+a.a+'" stroke-width="2.6" fill="none"/>';
+      case 'crown2': return '<path d="M134 64l-4-44 18 14 12-26 12 26 18-14-4 44z" fill="'+a.c+'"/><rect x="132" y="57" width="56" height="11" rx="4" fill="'+a.d+'"/><g><circle cx="160" cy="44" r="6" fill="'+a.a+'"/><circle cx="143" cy="52" r="5" fill="'+a.b+'"/><circle cx="177" cy="52" r="5" fill="#86bdff"/><polygon points="'+starPoints(160,12,9,4)+'" fill="'+a.c+'"/></g>';
+      default: return '';
+    }
+  }
+  function newGlassesArt(a) {
+    var arms='<path d="M140 68l-6-3M180 68l6-3M158 69h4" stroke="'+a.c+'" stroke-width="3" fill="none"/>';
+    switch(a.k){
+      case 'square': return '<g fill="'+(a.a||'rgba(210,230,240,.15)')+'" stroke="'+a.c+'" stroke-width="3.4"><rect x="140" y="62" width="19" height="17" rx="4"/><rect x="161" y="62" width="19" height="17" rx="4"/></g>'+arms;
+      case 'round2': return '<g fill="rgba(240,220,190,.18)" stroke="'+a.c+'" stroke-width="4"><circle cx="151" cy="72" r="10"/><circle cx="169" cy="72" r="10"/></g><path d="M144 65h6M168 64h7" stroke="'+a.a+'" stroke-width="3"/>'+arms;
+      case 'aviator': return '<g fill="'+a.a+'" stroke="'+a.c+'" stroke-width="2.6"><path d="M140 64h19l-3 16q-7 5-13 0z"/><path d="M161 64h19l-3 16q-7 5-13 0z"/></g><path d="M140 62h40" stroke="'+a.c+'" stroke-width="2.6"/>';
+      case 'hex': return '<g fill="rgba(255,220,205,.16)" stroke="'+a.c+'" stroke-width="3"><polygon points="143,64 151,60 159,64 159,76 151,82 143,76"/><polygon points="161,64 169,60 177,64 177,76 169,82 161,76"/></g>'+arms;
+      case 'shield': return '<path d="M136 62q24-6 48 0l-3 18q-21 8-42 0z" fill="'+a.c+'"/><path d="M142 66l18-3-12 16h-8zM172 63l8 1-10 15h-6z" fill="'+a.a+'"/>';
+      case 'poster': return '<rect x="139" y="61" width="20" height="19" rx="6" fill="rgba(220,240,210,.18)" stroke="'+a.c+'" stroke-width="4"/><rect x="161" y="61" width="20" height="19" rx="6" fill="rgba(255,220,205,.18)" stroke="'+a.a+'" stroke-width="4"/><path d="M159 68h2" stroke="#262a33" stroke-width="4"/>';
+      default: return '';
+    }
+  }
+  function shoePair(body, sole, extra, thick) {
+    return '<g><path d="M132 484h25q3 8 3 14 9 2 8 9H120q-7 0-6-7 1-8 11-10 5-1 7-6z" fill="'+body+'"/>' +
+      '<path d="M186 482h24q4 5 10 8 10 4 10 12 0 6-8 6h-42q-5-8 1-13 4-5 5-13z" fill="'+body+'"/>' +
+      '<path d="M112 '+(thick?500:505)+'h58q3 '+(thick?12:7)+'-5 '+(thick?12:7)+'h-48q-7 0-5-'+(thick?12:7)+'zM178 '+(thick?500:505)+'h54q4 '+(thick?12:7)+'-4 '+(thick?12:7)+'h-45q-7 0-5-'+(thick?12:7)+'z" fill="'+sole+'"/>'+(extra||'')+'</g>';
+  }
+  function newShoeArt(a) {
+    var laces='<g stroke="'+a.a+'" stroke-width="2.8" stroke-linecap="round"><path d="M134 490h18M135 496h18M190 488h17M191 494h17"/></g>';
+    switch(a.k){
+      case 'canvas': return shoePair(a.c,'#f0e2c8',laces+'<path d="M114 496q8-6 16-7l2 14h-17zM230 495q-8-6-15-7l-1 14h15z" fill="#f0e2c8"/>');
+      case 'runner': return shoePair(a.c,a.sole||'#f2ead9','<path d="M116 502q20-16 46-13l1 8q-26 0-45 9zM228 500q-18-15-44-13l-1 8q24 1 43 9z" fill="'+a.a+'"/>'+laces);
+      case 'chunky': return shoePair(a.c,'#f8f1e3','<path d="M120 490h38l2 12h-46zM186 488h36l8 12h-46z" fill="'+a.a+'"/><g stroke="'+a.b+'" stroke-width="2.6"><path d="M134 490h18M190 488h17"/></g>',1);
+      case 'skate': return shoePair(a.c,'#e6d7ba',laces+'<rect x="128" y="480" width="34" height="10" rx="5" fill="'+a.c+'"/><rect x="182" y="478" width="34" height="10" rx="5" fill="'+a.c+'"/>',1);
+      case 'boot': return '<g><path d="M131 454h27l1 36h-29zM184 452l27-2 2 38h-30z" fill="'+a.c+'"/></g>'+shoePair(a.c,'#c9a972','<g stroke="'+a.a+'" stroke-width="2.8"><path d="M136 468h17M136 479h17M189 466h17M189 477h17"/></g>');
+      case 'colour': return shoePair(a.c,'#f2ead9','<path d="M138 484h22l4 22h-30zM188 482h22l14 22h-38z" fill="'+a.a+'"/><path d="M114 498h22v8h-22zM208 496h22v8h-22z" fill="'+a.b+'"/>'+laces);
+      case 'high': return '<g><path d="M131 460h27l1 32h-29zM184 458l27-2 2 34h-30z" fill="'+a.c+'"/><rect x="130" y="458" width="29" height="9" rx="4" fill="'+a.a+'"/><rect x="183" y="456" width="29" height="9" rx="4" fill="'+a.a+'"/></g>'+shoePair(a.c,'#262a33',laces+'<path d="M122 502l14-15 7 3-12 13z" fill="rgba(255,255,255,.45)"/>');
+      case 'bolt': return shoePair(a.c,'#f2ead9','<path d="M142 482l-10 16h8l-4 10 16-18h-9l6-8zM202 480l-10 16h8l-4 10 16-18h-9l6-8z" fill="'+a.a+'"/>');
+      case 'star': return shoePair(a.c,'#f8f1e3','<path d="M114 500h54v6h-54zM180 498h50v6h-50z" fill="'+a.b+'"/><polygon points="'+starPoints(140,494,9,4)+'" fill="'+a.a+'"/><polygon points="'+starPoints(204,492,9,4)+'" fill="'+a.a+'"/><polygon points="'+starPoints(102,466,8,3.4)+'" fill="#f4c95d"/><polygon points="'+starPoints(244,460,7,3)+'" fill="#f4c95d"/>',1);
+      default: return shoePair(a.c,'#f2ead9',laces);
+    }
+  }
+  function newBagArt(a) {
+    switch(a.k){
+      case 'tote': return '<g><path d="M226 258h58l-6 86h-46z" fill="'+a.c+'"/><rect x="240" y="300" width="8" height="24" fill="#24508c"/><rect x="253" y="288" width="8" height="36" fill="'+a.a+'"/></g>';
+      case 'duffel': return '<g><rect x="218" y="360" width="86" height="52" rx="24" fill="'+a.c+'"/><path d="M240 360v52M282 360v52" stroke="'+a.a+'" stroke-width="7"/><path d="M244 362q17-22 34 0" stroke="'+a.d+'" stroke-width="6" fill="none"/></g>';
+      case 'case': return '<g><rect x="222" y="330" width="78" height="92" rx="10" fill="'+a.c+'"/><g stroke="'+a.d+'" stroke-width="6">'+[352,376,400].map(function(y){return '<path d="M226 '+y+'h70"/>';}).join('')+'</g><rect x="248" y="314" width="28" height="18" rx="7" fill="none" stroke="'+a.c+'" stroke-width="6"/><circle cx="261" cy="376" r="7" fill="'+a.a+'"/></g>';
+      case 'posterpack': return '<rect x="88" y="122" width="72" height="160" rx="24" fill="'+a.c+'"/><rect x="160" y="122" width="72" height="160" rx="24" fill="'+a.a+'"/><rect x="78" y="206" width="24" height="54" rx="9" fill="'+a.d+'"/><rect x="218" y="206" width="24" height="54" rx="9" fill="'+a.d+'"/>';
+      case 'pack': return '<rect x="88" y="122" width="144" height="160" rx="26" fill="'+a.c+'"/><path d="M88 172h144" stroke="'+a.a+'" stroke-width="7"/><rect x="78" y="206" width="24" height="56" rx="9" fill="'+a.d+'"/><rect x="218" y="206" width="24" height="56" rx="9" fill="'+a.d+'"/>' +
+        (a.stars?'<polygon points="'+starPoints(90,150,10,4)+'" fill="'+a.a+'"/><polygon points="'+starPoints(230,150,10,4)+'" fill="'+a.a+'"/>':'<g stroke="'+a.a+'" stroke-width="3" stroke-dasharray="5 4"><path d="M100 140v120M220 140v120"/></g>');
+      default: return ''; /* crossbody and camera bag are worn in front */
+    }
+  }
+  function newStrapArt(a) {
+    if (a.k==='tote') return '<path d="M196 118q34 60 38 142M206 122q38 52 62 136" stroke="'+a.d+'" stroke-width="6" fill="none"/>';
+    if (a.k==='cross') return '<path d="M132 112l72 150" stroke="'+a.a+'" stroke-width="9"/><g><rect x="176" y="244" width="62" height="48" rx="12" fill="'+a.c+'"/><path d="M176 262h62" stroke="'+a.d+'" stroke-width="5"/><circle cx="207" cy="276" r="6" fill="#d9a441"/></g>';
+    if (a.k==='camera') return '<path d="M188 112l-70 158" stroke="#2b211c" stroke-width="9"/><g><rect x="72" y="258" width="72" height="56" rx="10" fill="'+a.c+'"/><path d="M72 282h72l-8 14H80z" fill="'+a.a+'"/><rect x="100" y="292" width="16" height="10" fill="#c9ced9"/></g>';
+    if (a.k==='duffel' || a.k==='case') return '';
+    return '<g fill="'+a.d+'"><path d="M126 114l11-3q5 76 3 157l-11 2q-4-78-3-156z"/><path d="M194 114l-11-3q-5 76-3 157l11 2q4-78 3-156z"/></g>';
+  }
+
+
   /* Character canvas is 320 x 540. The figure is drawn to ordinary human
      proportions rather than mascot proportions: crown at y=34, chin at
      y=100, soles at y=512, so the head is about 1/7.3 of the full height.
@@ -412,6 +782,7 @@
      hat, glasses, shoes or a backpack land on the body part they belong
      to. It is a vector illustration, not a portrait. */
   function backgroundArt(id) {
+    var na = artOf(id); if (na) return newBackgroundArt(na.k);
     switch (id) {
       case 'bg-city': return '' +
         '<rect width="320" height="540" fill="#f0bd84"/>' +
@@ -508,6 +879,11 @@
     'jersey':  { body: '#1c2431', sleeve: '#1c2431', dark: '#121821', short: true },
     'blazer':  { body: '#34383f', sleeve: '#34383f', dark: '#24272e' }
   };
+  function topStyleOf(id) {
+    if (TOP_STYLE[id]) return TOP_STYLE[id];
+    var a = artOf(id);
+    return a ? { body: a.c, sleeve: a.s || a.c, dark: a.d, sleeveDark: a.sleeveDark, short: !!a.short } : TOP_STYLE.tee;
+  }
   /* Neck opening at y=110, shoulder tips y=126, chest about 98 wide,
      waist about 80, hem at the hips y=272. */
   var TORSO = 'M145 114C131 115 115 119 107 128c2 28 6 57 11 84 3 18 3 38 1 58' +
@@ -517,6 +893,7 @@
     var folds = '<g clip-path="url(#' + clip + ')" fill="none" stroke="rgba(15,15,20,.10)" stroke-width="3" stroke-linecap="round">' +
       '<path d="M126 210q4 20 3 38M194 210q-4 20-3 38M136 254q9 4 19 3"/></g>' +
       '<path d="M198 140q8 56 3 130h-10q6-72 2-134z" fill="rgba(15,15,20,.13)" clip-path="url(#' + clip + ')"/>';
+    var na = artOf(id); if (na) return newTopDetails(na, clip, folds);
     switch (id) {
       case 'hoodie': return folds + '<g clip-path="url(#' + clip + ')">' +
         '<path d="M132 268l8-38h40l8 38z" fill="#c04c2b"/>' +
@@ -579,6 +956,7 @@
   /* Packs sit behind the shoulders and show at the sides; the straps are
      drawn later, over the chest. */
   function backpackArt(id) {
+    var na = artOf(id); if (na) return newBagArt(na);
     switch (id) {
       case 'canvas-pack': return '<rect x="88" y="122" width="144" height="158" rx="28" fill="#d9a441"/>' +
         '<path d="M88 178h144v-28a28 28 0 0 0-28-28h-88a28 28 0 0 0-28 28z" fill="#bf8c2e"/>' +
@@ -607,6 +985,7 @@
   }
   function strapArt(id) {
     if (!id || id === 'backpack-none') return '';
+    var na = artOf(id); if (na) return newStrapArt(na);
     var c = { 'canvas-pack': '#6d4c33', 'tech-pack': '#141d29', 'explorer-pack': '#54391f', 'rocket-pack': '#4c5766' }[id] || '#333';
     return '<g fill="' + c + '">' +
       '<path d="M126 114l11-3q5 76 3 157l-11 2q-4-78-3-156z"/>' +
@@ -616,6 +995,7 @@
   }
 
   function shoeArt(id) {
+    var na = artOf(id); if (na) return newShoeArt(na);
     /* Left foot planted under the straight leg (ankle x=133-156), right
        foot turned out (ankle x=186-209). Soles rest on y=512. */
     var pair = function (body, sole, extra) {
@@ -652,6 +1032,7 @@
 
   /* Head is x=138-182, crown y=34, brow y=64. Hats are cut to that. */
   function hatArt(id) {
+    var na = artOf(id); if (na) return newHatArt(na);
     switch (id) {
       case 'cap': return '<path d="M137 60q1-28 23-29 22 1 23 29z" fill="#22365c"/>' +
         '<path d="M160 31v29M147 35q4 11 4 25M173 35q-4 11-4 25" stroke="#182a47" stroke-width="2.4" fill="none"/>' +
@@ -684,6 +1065,7 @@
 
   /* Eyes are centred on x=151 and x=169, y=71. */
   function glassesArt(id) {
+    var na = artOf(id); if (na) return newGlassesArt(na);
     switch (id) {
       case 'round': return '<g fill="rgba(210,230,240,.18)" stroke="#2c2f36" stroke-width="2.4">' +
         '<circle cx="151" cy="72" r="9.5"/><circle cx="169" cy="72" r="9.5"/></g>' +
@@ -708,22 +1090,40 @@
 
   /* Slim dark jeans. Left leg straight and weight bearing, right knee
      soft with the ankle a little wider. Knees at y=394, ankles y=488. */
-  function legArt() {
-    return '<path d="M121 256h78q2 44 0 86-1 30 1 56 3 46 9 90l-24 2q-7-44-12-90-5-52-12-104' +
-      '-1 52-2 98-1 46-2 96l-24 0q-3-48-7-94-4-48-5-96 0-24 0-44z" fill="#2c3850"/>' +
-      '<path d="M160 256h39q2 44 0 86-1 30 1 56 3 46 9 90l-13 1q-8-88-14-168-4-40-10-76z" fill="rgba(10,14,24,.28)"/>' +
-      '<path d="M161 296q-2 50-3 100-1 46-2 92" stroke="rgba(10,14,24,.5)" stroke-width="3" fill="none"/>' +
-      '<path d="M173 400q6 44 12 88" stroke="rgba(10,14,24,.35)" stroke-width="3" fill="none"/>' +
-      /* waistband, fly, pockets, stitching */
-      '<rect x="121" y="256" width="78" height="12" fill="#24304a"/>' +
-      '<path d="M160 268v26q0 6-6 7" stroke="#1c2639" stroke-width="3" fill="none"/>' +
+  function legPath(a) {
+    if (a && a.wide) return 'M116 256h88q4 48 2 94-1 34 2 64 3 40 8 76l-38 2q-8-62-14-124-3-34-6-70-2 64-4 124-1 36-2 68h-38q-2-52-5-102-3-46-3-88 1-24 10-44z';
+    return 'M121 256h78q2 44 0 86-1 30 1 56 3 46 9 90l-24 2q-7-44-12-90-5-52-12-104' +
+      '-1 52-2 98-1 46-2 96l-24 0q-3-48-7-94-4-48-5-96 0-24 0-44z';
+  }
+  function legArt(id, clip) {
+    var a = artOf(id) || { k: 'jeans', c: '#2c3850', d: '#24304a' };
+    var pat = '';
+    var C = function (inner) { return '<g clip-path="url(#' + clip + ')">' + inner + '</g>'; };
+    if (a.k === 'cargo' || a.k === 'camo') {
+      pat += '<g><rect x="118" y="330" width="34" height="44" rx="5" fill="' + a.d + '"/><rect x="118" y="330" width="34" height="12" fill="' + a.c + '" stroke="' + a.d + '"/>' +
+        '<rect x="172" y="330" width="34" height="44" rx="5" fill="' + a.d + '"/><rect x="172" y="330" width="34" height="12" fill="' + a.c + '" stroke="' + a.d + '"/></g>';
+    }
+    if (a.k === 'camo') pat = C([[132,292],[182,286],[142,398],[188,420],[128,462],[196,352]].map(function(p,i){
+      return '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="22" ry="12" fill="'+(i%2?a.b:a.a)+'" transform="rotate('+(i*23-40)+' '+p[0]+' '+p[1]+')"/>';}).join('')) + pat;
+    if (a.k === 'track') pat += C('<g stroke="'+a.a+'" stroke-width="7"><path d="M126 260q2 110 8 226M198 260q0 112 8 224"/></g>');
+    if (a.k === 'checker') { var s=''; for(var r=0;r<12;r++) for(var c=0;c<6;c++) if((r+c)%2) s+='<rect x="'+(112+c*17)+'" y="'+(258+r*20)+'" width="17" height="20" fill="'+a.a+'"/>'; pat += C(s); }
+    if (a.k === 'pinstripe') pat += C('<g stroke="'+a.a+'" stroke-width="2" opacity=".75">'+[128,140,152,172,184,196].map(function(x){return '<path d="M'+x+' 258l6 232"/>';}).join('')+'</g>');
+    if (a.k === 'patch') pat += C('<rect x="112" y="300" width="52" height="76" fill="'+a.a+'"/><rect x="164" y="376" width="52" height="72" fill="'+a.b+'"/><rect x="112" y="428" width="50" height="62" fill="'+a.b+'"/><g stroke="#e8c9a0" stroke-width="2.4" stroke-dasharray="5 4"><path d="M112 300h52v76M164 376h52M112 428h50"/></g>');
+    if (a.k === 'reflect') pat += C('<rect x="108" y="402" width="112" height="12" fill="'+a.a+'"/><rect x="108" y="452" width="112" height="9" fill="'+a.a+'"/>');
+    if (a.k === 'poster') pat += C('<rect x="108" y="256" width="28" height="240" fill="'+a.a+'"/><rect x="188" y="256" width="28" height="240" fill="'+a.b+'"/>');
+    if (a.stars) pat += '<polygon points="'+starPoints(135,318,9,4)+'" fill="'+a.a+'"/><polygon points="'+starPoints(190,404,9,4)+'" fill="'+a.a+'"/>';
+    if (a.crease) pat += '<g stroke="'+a.d+'" stroke-width="3"><path d="M143 286l4 196M184 286l8 194"/></g>';
+    return '<path d="' + legPath(a) + '" fill="' + a.c + '"/>' + pat +
+      '<path d="M161 296q-2 50-3 100-1 46-2 92" stroke="rgba(10,14,24,.45)" stroke-width="3" fill="none"/>' +
+      '<rect x="121" y="256" width="78" height="12" fill="' + a.d + '"/>' +
+      '<path d="M160 268v26q0 6-6 7" stroke="rgba(10,14,24,.55)" stroke-width="3" fill="none"/>' +
       '<circle cx="160" cy="262" r="3" fill="#c8a45c"/>' +
-      '<g fill="none" stroke="rgba(201,141,78,.55)" stroke-width="1.8" stroke-dasharray="4 3.4">' +
-      '<path d="M124 270q14 2 18 16M196 270q-14 2-18 16M127 300q2 90 7 182M197 306q0 86 8 176"/></g>' +
-      /* creases at the hips and behind the knees */
-      '<g fill="none" stroke="rgba(180,195,220,.28)" stroke-width="2.6" stroke-linecap="round">' +
-      '<path d="M132 300q10 8 22 9M188 302q-9 7-20 8M134 398q10 5 20 4M178 396q9 5 18 3M136 470q9 4 18 3"/></g>' +
-      '<path d="M132 476h25l0 14h-24zM184 476l25-2 2 14-25 2z" fill="#24304a"/>';
+      '<g fill="none" stroke="' + (a.a && a.k==='jeans' ? a.a : 'rgba(201,141,78,.55)') + '" stroke-width="1.8" stroke-dasharray="4 3.4">' +
+      '<path d="M124 270q14 2 18 16M196 270q-14 2-18 16"/></g>' +
+      '<g fill="none" stroke="rgba(220,228,240,.25)" stroke-width="2.6" stroke-linecap="round">' +
+      '<path d="M132 300q10 8 22 9M188 302q-9 7-20 8M134 398q10 5 20 4M178 396q9 5 18 3"/></g>' +
+      (a.jogger ? '<path d="M131 466h27l0 24h-26zM183 466l27-2 2 24-27 2z" fill="'+a.d+'"/>'
+                : '<path d="M132 476h25l0 14h-24zM184 476l25-2 2 14-25 2z" fill="' + a.d + '"/>');
   }
 
   /* Hands: wrist, palm and fingers, thumb on the inner side. Left wrist
@@ -774,6 +1174,11 @@
         sleeve += '<g fill="#c8a45c"><circle cx="108" cy="276" r="2.6"/><circle cx="214" cy="268" r="2.6"/></g>';
       }
     }
+    var na = artOf(id);
+    if (na && !top.short && ['track','reflect','rugby','wind','poster','launch'].indexOf(na.k) >= 0) {
+      sleeve += '<g fill="' + (na.k==='launch' ? na.b : na.a) + '"><path d="M92 184l21 4-1 11-21-4zM228 182l-20 2 1 11 20-2z"/></g>';
+    }
+    if (na && na.k === 'puffer') sleeve += '<g stroke="' + na.d + '" stroke-width="5"><path d="M92 180l22 4M228 178l-21 2M94 228l20 3M226 222l-19 1"/></g>';
     return (top.short ? skin : '') + sleeve + handArt();
   }
 
@@ -814,18 +1219,21 @@
 
   function characterSVG(equipped, label) {
     var eq = Object.assign({}, DEFAULT_EQUIPPED, equipped || {});
-    var top = TOP_STYLE[eq.top] || TOP_STYLE.tee;
+    var top = topStyleOf(eq.top);
     var clip = 'torso-' + (++svgSeq);
+    var legClip = 'legs-' + svgSeq;
     return '<svg viewBox="0 0 320 540" role="img" aria-label="' + escapeHtml(label || 'Your character') + '">' +
-      '<defs><clipPath id="' + clip + '"><path d="' + TORSO + '"/></clipPath></defs>' +
+      '<defs><clipPath id="' + clip + '"><path d="' + TORSO + '"/></clipPath>' +
+      '<clipPath id="' + legClip + '"><path d="' + legPath(artOf(eq.bottoms)) + '"/></clipPath></defs>' +
       backgroundArt(eq.background) +
       '<ellipse cx="162" cy="514" rx="74" ry="9" fill="rgba(20,20,25,.20)"/>' +
       '<ellipse cx="162" cy="513" rx="46" ry="6" fill="rgba(20,20,25,.16)"/>' +
+      auraArt(eq.aura) +
       backpackArt(eq.backpack) +
-      legArt() +
+      legArt(eq.bottoms, legClip) +
       shoeArt(eq.shoes) +
       neckArt() +
-      (eq.top === 'hoodie'
+      ((eq.top === 'hoodie' || (artOf(eq.top) && artOf(eq.top).k === 'hoodie2'))
         ? '<path d="M132 126q-4-24 12-32 8-4 16-4t16 4q16 8 12 32l-10 8h-36z" fill="#b84627"/>' +
           '<path d="M140 122q-2-16 8-22 6-3 12-3t12 3q10 6 8 22l-6 5h-28z" fill="#9c3a1f"/>'
         : '') +
@@ -833,9 +1241,11 @@
       '<path d="' + TORSO + '" fill="' + top.body + '"/>' +
       topDetails(eq.top, clip) +
       strapArt(eq.backpack) +
+      accessoryArt(eq.accessory) +
       headArt() +
       glassesArt(eq.glasses) +
       hatArt(eq.hat) +
+      auraFrameArt(eq.aura) +
       '</svg>';
   }
 
@@ -855,7 +1265,9 @@
   var screen = 'home';
   var quiz = null;          // active session
   var lastResult = null;
-  var shopFilter = 'all';
+  var shopFilter = 'top';   /* 172 items: open on Tops so phones stay fast; Everything is one tap away */
+  var shopRarity = 'all';
+  var shopSort = 'featured';
   var confirmingReset = false;
   var profileMsg = null;    // {kind:'good'|'bad', text}
   var lastTermButton = null;
@@ -1060,7 +1472,7 @@
     quiz.xpEarned += result.xp;
     persist();
     render();
-    if (correct) celebrate(38);
+    if (correct) celebrate(38, null, result.xp);
     var after = levelInfo(save.lifetimeXP).level;
     if (after > before) toast('Level ' + after + '. Nice work.');
     var next = document.getElementById('next-btn');
@@ -1086,7 +1498,7 @@
     render();
     window.scrollTo(0, 0);
     var pct = quiz.answers.filter(function (a) { return a.correct; }).length / quiz.questions.length;
-    celebrate(pct >= 0.7 ? 160 : 60);
+    celebrate(pct >= 0.7 ? 160 : 60, null, quiz.xpEarned);
   }
 
   function renderResults() {
@@ -1141,6 +1553,22 @@
 
   /* ---------- shop ---------- */
   function effectPreview(id) {
+    var na = artOf(id);
+    if (na) {
+      var c=na.c,a=na.a,b=na.b,inner='';
+      if (na.k==='pixel') inner=[[30,26],[72,58],[116,24],[150,70],[52,92],[132,96]].map(function(q,i){return '<rect x="'+q[0]+'" y="'+q[1]+'" width="15" height="15" fill="'+[c,a,b][i%3]+'"/>';}).join('');
+      else if (na.k==='poster') inner='<g><rect x="22" y="30" width="46" height="30" fill="'+c+'" transform="rotate(-14 45 45)"/><rect x="78" y="18" width="46" height="30" fill="'+a+'" transform="rotate(10 100 33)"/><rect x="112" y="66" width="46" height="30" fill="'+b+'" transform="rotate(-8 135 80)"/></g>';
+      else if (na.k==='xp') inner='<text x="90" y="58" font-family="Arial,sans-serif" font-size="30" font-weight="bold" fill="'+c+'" text-anchor="middle">+10 XP</text><text x="48" y="96" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="'+a+'">+10</text><text x="126" y="98" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="'+b+'">+10</text>';
+      else if (na.k==='chart') inner='<g><rect x="30" y="76" width="20" height="28" fill="'+c+'"/><rect x="62" y="58" width="20" height="46" fill="'+a+'"/><rect x="94" y="40" width="20" height="64" fill="'+b+'"/><rect x="126" y="20" width="20" height="84" fill="'+c+'"/><path d="M28 68l44-20 38-16 42-20" stroke="#f8f1e3" stroke-width="5" fill="none"/></g>';
+      else if (na.k==='click') inner=[[36,24,c],[92,44,a],[140,20,b]].map(function(q){return '<path d="M'+q[0]+' '+q[1]+'v46l13-10 8 17 10-5-8-16h18z" fill="'+q[2]+'"/>';}).join('');
+      else if (na.k==='ring'||na.k==='spot') inner=(na.k==='spot'?'<path d="M90 0l-62 116h124z" fill="'+c+'" opacity=".35"/>':'')+'<g fill="none" stroke-width="5"><circle cx="90" cy="58" r="18" stroke="'+c+'"/><circle cx="90" cy="58" r="34" stroke="'+a+'"/><circle cx="90" cy="58" r="50" stroke="'+b+'"/></g>';
+      else if (na.k==='comet'||na.k==='neon') inner='<g stroke-width="6" stroke-linecap="round"><path d="M16 34h92" stroke="'+c+'"/><path d="M42 62h110" stroke="'+a+'"/><path d="M10 90h84" stroke="'+b+'"/></g><g fill="#f8f1e3"><circle cx="112" cy="34" r="6"/><circle cx="156" cy="62" r="6"/></g>';
+      else if (na.k==='blaze') inner=[[48,c],[90,a],[132,b]].map(function(q){return '<path d="M'+q[0]+' 12q24 34 12 66-6 18-12 18t-12-18q-12-32 12-66z" fill="'+q[1]+'"/>';}).join('');
+      else if (na.k==='flash') inner='<circle cx="90" cy="58" r="42" fill="'+c+'" opacity=".8"/><g stroke="'+a+'" stroke-width="5" stroke-linecap="round"><path d="M90 4v18M90 94v18M24 58h20M136 58h20M42 16l13 13M138 16l-13 13"/></g>';
+      else if (na.k==='bolt') inner=[[46,c],[92,a],[138,b]].map(function(q){return '<path d="M'+(q[0]+8)+' 8l-22 52h16l-8 42 34-58H'+q[0]+'l12-36z" fill="'+q[1]+'"/>';}).join('');
+      else inner='<circle cx="90" cy="58" r="46" fill="none" stroke="'+c+'" stroke-width="5"/>'+[[46,40],[90,24],[136,44],[64,86],[120,88]].map(function(q,i){return '<polygon points="'+starPoints(q[0],q[1],15,6)+'" fill="'+[c,a,b][i%3]+'"/>';}).join('');
+      return '<svg viewBox="0 0 180 116" role="img" aria-label="Effect preview" style="background:#221e19">'+inner+'</svg>';
+    }
     var pieces = {
       'classic': '<g><rect x="30" y="34" width="14" height="8" fill="#0f766e" transform="rotate(24 37 38)"/><rect x="78" y="22" width="14" height="8" fill="#d9481f" transform="rotate(-18 85 26)"/><rect x="126" y="40" width="14" height="8" fill="#e9b44c" transform="rotate(40 133 44)"/><rect x="52" y="76" width="14" height="8" fill="#3d6390" transform="rotate(-32 59 80)"/><rect x="104" y="82" width="14" height="8" fill="#0f766e" transform="rotate(14 111 86)"/><rect x="146" y="84" width="14" height="8" fill="#d9481f" transform="rotate(-8 153 88)"/></g>',
       'stars': [[40, 40, '#e9b44c'], [92, 28, '#0f766e'], [142, 46, '#e9b44c'], [62, 86, '#d9481f'], [122, 90, '#e9b44c']]
@@ -1198,17 +1626,28 @@
       action = '<button type="button" class="btn small-btn secondary" disabled>Need ' + (item.price - save.coins) + ' more coins</button>';
     }
     return '<article class="item-card' + (equipped ? ' equipped' : '') + '">' + itemPreview(item) +
-      '<div><div class="item-slot">' + slotLabel + '</div><div class="item-name">' + escapeHtml(item.name) + '</div></div>' +
+      '<div><div class="item-slot">' + slotLabel + '</div><div class="item-name">' + escapeHtml(item.name) + '</div>' +
+      '<span class="rarity rarity-' + item.rarity.toLowerCase() + '">' + item.rarity + '</span></div>' +
       '<p class="item-desc">' + escapeHtml(item.desc) + '</p>' +
       (equipped ? '<span class="equipped-tag">&#10003; Equipped</span>'
         : owned ? '<span class="small muted">Owned</span>'
         : '<span class="price">' + coinIcon() + item.price + ' coins</span>') +
+      (item.slot === 'effect'
+        ? '<button type="button" class="btn small-btn secondary" data-action="preview-effect" data-id="' + item.id + '">Preview effect</button>' : '') +
       action + '</article>';
   }
 
   function renderShop() {
     var blocks = Math.floor(save.xpBalance / EXCHANGE_XP);
-    var items = CATALOG.filter(function (it) { return shopFilter === 'all' || it.slot === shopFilter; });
+    var items = CATALOG.filter(function (it) {
+      return (shopFilter === 'all' || it.slot === shopFilter) &&
+             (shopRarity === 'all' || it.rarity === shopRarity);
+    });
+    if (shopSort === 'price-low') items = items.slice().sort(function(x,y){return x.price-y.price;});
+    if (shopSort === 'price-high') items = items.slice().sort(function(x,y){return y.price-x.price;});
+    if (shopSort === 'rarity') { var rank={Legendary:0,Epic:1,Rare:2,Common:3};
+      items = items.slice().sort(function(x,y){return rank[x.rarity]-rank[y.rarity]||y.price-x.price;}); }
+    if (shopSort === 'name') items = items.slice().sort(function(x,y){return x.name.localeCompare(y.name);});
     app.innerHTML =
       '<h1 tabindex="-1">Shop</h1>' +
       '<p class="muted">Everything here is cosmetic and everything is earned. No real money, nothing random.</p>' +
@@ -1233,7 +1672,18 @@
           return '<button type="button" class="filter-btn" data-action="filter" data-slot="' + s.id +
             '" aria-pressed="' + (shopFilter === s.id) + '">' + s.label + '</button>';
         }).join('') + '</div>' +
-      '<section class="item-grid">' + items.map(itemCard).join('') + '</section>';
+      '<div class="shop-controls">' +
+        '<label>Rarity <select id="shop-rarity">' +
+          ['all','Common','Rare','Epic','Legendary'].map(function(r){
+            return '<option value="'+r+'"'+(shopRarity===r?' selected':'')+'>'+(r==='all'?'Every rarity':r)+'</option>';}).join('') +
+        '</select></label>' +
+        '<label>Sort <select id="shop-sort">' +
+          [['featured','Featured'],['price-low','Price, low to high'],['price-high','Price, high to low'],['rarity','Rarest first'],['name','Name']].map(function(o){
+            return '<option value="'+o[0]+'"'+(shopSort===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('') +
+        '</select></label>' +
+        '<span class="muted small" role="status">' + items.length + ' of ' + CATALOG.length + ' items</span></div>' +
+      (items.length ? '<section class="item-grid">' + items.map(itemCard).join('') + '</section>'
+                    : '<div class="card"><h2>Nothing here yet</h2><p style="margin:0">No items match that category and rarity. Try another rarity.</p></div>');
   }
 
   /* ---------- profile and settings ---------- */
@@ -1308,13 +1758,69 @@
   var EFFECT_COLOURS = ['#0f766e', '#d9481f', '#e9b44c', '#3d6390', '#f6f1e7'];
   var particles = [], confettiRunning = false;
 
-  function celebrate(count) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* Expansion effects. Canvas only, pointer-events:none in CSS, so an
+     effect can never block a tap or delay the next question. */
+  function spawnEffect(kind, a, count, xp) {
+    var W = window.innerWidth, H = window.innerHeight, cols = [a.c, a.a, a.b];
+    var i, n = Math.max(14, count);
+    function add(p) { particles.push(Object.assign({ kind: kind, g: 0, delay: 0, rot: 0, vr: 0, vx: 0, vy: 0, life: 70, size: 8, colour: cols[0] }, p)); }
+    if (a.k === 'pixel') for (i = 0; i < n; i++) add({ shape:'pixel', x: Math.random()*W, y: -20-Math.random()*H*.35, vy: 3+Math.random()*4, vx:(Math.random()-.5)*1.2, size:7+Math.random()*8, colour:cols[i%3], life:110, vr:(Math.random()-.5)*.15 });
+    else if (a.k === 'poster') for (i = 0; i < n*.7; i++) add({ shape:'poster', x:W/2, y:H*.38, vx:(Math.random()-.5)*11, vy:-(3+Math.random()*7), g:.2, size:16+Math.random()*18, colour:cols[i%3], rot:Math.random()*3, vr:(Math.random()-.5)*.25, life:85 });
+    else if (a.k === 'xp') { for (i = 0; i < 9; i++) add({ shape:'xp', text:'+'+(xp||10)+' XP', x:W/2+(Math.random()-.5)*W*.55, y:H*.55+Math.random()*50, vy:-(1.6+Math.random()*1.4), vx:(Math.random()-.5)*1.4, size:i?16:26, colour:cols[i%3], life:85, delay:i*4 });
+      for (i = 0; i < 18; i++) add({ shape:'pixel', x:W/2+(Math.random()-.5)*W*.5, y:H*.55, vy:-(2+Math.random()*3), g:.05, size:6, colour:cols[i%3], life:70 }); }
+    else if (a.k === 'chart') { for (i = 0; i < 7; i++) add({ shape:'bar', x:W/2-150+i*50, y:H*.78, size:34, h:36+i*24, colour:cols[i%3], life:95, delay:i*5 });
+      add({ shape:'trend', x:W/2-150, y:H*.78, life:105, colour:'#f8f1e3' }); }
+    else if (a.k === 'click') for (i = 0; i < n*.6; i++) add({ shape:'cursor', x:W/2+(Math.random()-.5)*W*.7, y:H*.42+(Math.random()-.5)*120, vx:(Math.random()-.5)*5, vy:-(2+Math.random()*4), g:.12, size:13+Math.random()*10, colour:cols[i%3], rot:(Math.random()-.5)*.7, life:80 });
+    else if (a.k === 'ring' || a.k === 'spot') { if (a.k==='spot') add({ shape:'spot', x:W/2, y:0, life:80, colour:a.c });
+      for (i = 0; i < 4; i++) add({ shape:'ring', x:W/2, y:H*.42, r:12, vr:4.5, colour:cols[i%3], life:62, delay:i*9, size:5 });
+      for (i = 0; i < 24; i++) { var an=i/24*Math.PI*2; add({ shape:'pixel', x:W/2, y:H*.42, vx:Math.cos(an)*5, vy:Math.sin(an)*5, size:6, colour:cols[i%3], life:55 }); } }
+    else if (a.k === 'comet' || a.k === 'neon') for (i = 0; i < (a.k==='neon'?14:20); i++) add({ shape:'trail', x:-80-Math.random()*220, y:40+Math.random()*H*.55, vx:10+Math.random()*7, vy:a.k==='neon'?0:2.2, size:a.k==='neon'?110:70, colour:cols[i%3], life:95, delay:i*3 });
+    else if (a.k === 'blaze') { var boost = Math.min(2.2, 1 + (save.currentStreak||0)*.12);
+      for (i = 0; i < n; i++) add({ shape:'flame', x:W/2+(Math.random()-.5)*W*.65, y:H*.82, vy:-(2.4+Math.random()*3.4)*boost, vx:(Math.random()-.5)*1.6, size:(12+Math.random()*16)*boost, colour:cols[i%3], life:75, delay:Math.random()*14 }); }
+    else if (a.k === 'flash') { add({ shape:'flash', x:W/2, y:H*.4, r:30, vr:16, life:30, colour:a.c });
+      for (i = 0; i < 28; i++) { var a2=Math.random()*Math.PI*2; add({ shape:'pixel', x:W/2, y:H*.4, vx:Math.cos(a2)*(3+Math.random()*6), vy:Math.sin(a2)*(3+Math.random()*6), size:5, colour:cols[i%3], life:55 }); } }
+    else if (a.k === 'bolt') for (i = 0; i < 16; i++) add({ shape:'bolt', x:W*(.12+Math.random()*.76), y:H*(.12+Math.random()*.4), vy:1.2, size:22+Math.random()*22, colour:cols[i%3], life:58, delay:i*4 });
+    else if (a.k === 'grand') { spawnEffect(kind,{k:'ring',c:a.c,a:a.a,b:a.b},count,xp);
+      for (i = 0; i < n; i++) add({ kind:['stars','coins','ribbons'][i%3], x:W/2+(Math.random()-.5)*W*.8, y:H*.34, vx:(Math.random()-.5)*8, vy:-(4+Math.random()*6), g:.2, size:8+Math.random()*6, colour:cols[i%3], rot:Math.random()*3, vr:(Math.random()-.5)*.3, life:105, delay:i%18 }); }
+  }
+  function drawShape(ctx, p) {
+    ctx.fillStyle = p.colour; ctx.strokeStyle = p.colour;
+    if (p.shape==='pixel') { ctx.rotate(p.rot); ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size); }
+    else if (p.shape==='poster') { ctx.rotate(p.rot); ctx.fillRect(-p.size/2,-p.size/3,p.size,p.size*.66); ctx.fillStyle='rgba(20,18,16,.35)'; ctx.fillRect(-p.size/2,p.size*.12,p.size,4); }
+    else if (p.shape==='xp') { ctx.font='850 '+p.size+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='rgba(20,18,16,.75)'; ctx.strokeText(p.text,0,0); ctx.fillText(p.text,0,0); }
+    else if (p.shape==='bar') { var grow=Math.min(1,(95-p.life+18)/28); ctx.fillRect(-p.size/2,-p.h*grow,p.size,p.h*grow); }
+    else if (p.shape==='trend') { ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(0,-52); ctx.lineTo(100,-92); ctx.lineTo(190,-128); ctx.lineTo(308,-196); ctx.stroke(); }
+    else if (p.shape==='cursor') { ctx.rotate(p.rot); var s=p.size; ctx.beginPath(); ctx.moveTo(0,-s); ctx.lineTo(0,s); ctx.lineTo(s*.42,s*.58); ctx.lineTo(s*.7,s*1.15); ctx.lineTo(s*1.05,s*.92); ctx.lineTo(s*.78,s*.4); ctx.lineTo(s*1.25,s*.4); ctx.closePath(); ctx.fill(); }
+    else if (p.shape==='ring') { ctx.lineWidth=p.size; ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.stroke(); }
+    else if (p.shape==='flash') { ctx.globalAlpha*=.38; ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill(); }
+    else if (p.shape==='spot') { ctx.globalAlpha*=.22; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-190,window.innerHeight); ctx.lineTo(190,window.innerHeight); ctx.closePath(); ctx.fill(); }
+    else if (p.shape==='trail') { ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-p.size,-p.vy*9); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2); ctx.fill(); }
+    else if (p.shape==='flame') { var f=p.size; ctx.beginPath(); ctx.moveTo(0,-f); ctx.quadraticCurveTo(f*.75,-f*.2,f*.45,f*.55); ctx.quadraticCurveTo(0,f,-f*.45,f*.55); ctx.quadraticCurveTo(-f*.75,-f*.2,0,-f); ctx.fill(); }
+    else if (p.shape==='bolt') { var b=p.size; ctx.beginPath(); ctx.moveTo(b*.2,-b); ctx.lineTo(-b*.35,b*.1); ctx.lineTo(b*.05,b*.1); ctx.lineTo(-b*.2,b); ctx.lineTo(b*.45,-b*.15); ctx.lineTo(b*.05,-b*.15); ctx.closePath(); ctx.fill(); }
+  }
+  function calmCelebrate(xp) {
+    /* Reduced motion: one still ring and the XP, no movement at all. */
+    var canvas = document.getElementById('confetti');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr; canvas.height = window.innerHeight * dpr;
+    var ctx = canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.strokeStyle = '#c9f16f'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(window.innerWidth/2, window.innerHeight*.4, 54, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#f8f1e3'; ctx.font = '850 20px system-ui,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('+' + (xp || 10) + ' XP', window.innerWidth/2, window.innerHeight*.4 + 7);
+    setTimeout(function () { ctx.clearRect(0,0,window.innerWidth,window.innerHeight); }, 900);
+  }
+
+  function celebrate(count, override, xp) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { calmCelebrate(xp); return; }
     var canvas = document.getElementById('confetti');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = window.innerWidth * dpr;
     canvas.height = window.innerHeight * dpr;
-    var kind = save.equipped.effect;
+    var kind = override || save.equipped.effect;
+    var na = artOf(kind);
+    if (na) { spawnEffect(kind, na, count, xp);
+      if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); } return; }
     var W = window.innerWidth;
     if (kind === 'fireworks') {
       var bursts = count > 80 ? 5 : 2;
@@ -1352,12 +1858,13 @@
     particles = particles.filter(function (p) { return p.life > 0 && p.y < window.innerHeight + 40; });
     particles.forEach(function (p) {
       if (p.delay > 0) { p.delay--; return; }
-      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.992; p.rot += p.vr; p.life--;
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.992; if (p.r != null) p.r += p.vr; else p.rot += p.vr; p.life--;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.globalAlpha = Math.min(1, p.life / 26);
       ctx.fillStyle = p.colour; ctx.strokeStyle = p.colour;
-      if (p.kind === 'stars') {
+      if (p.shape) { drawShape(ctx, p); }
+      else if (p.kind === 'stars') {
         ctx.rotate(p.rot); ctx.beginPath();
         for (var i = 0; i < 10; i++) {
           var rad = i % 2 ? p.size * 0.45 : p.size, a = -Math.PI / 2 + i * Math.PI / 5;
@@ -1430,6 +1937,7 @@
     if (action === 'choice') { answerChoice(Number(el.getAttribute('data-index'))); return; }
     if (action === 'next') { closeTerm(); nextQuestion(); return; }
     if (action === 'filter') { shopFilter = el.getAttribute('data-slot'); render(); return; }
+    if (action === 'preview-effect') { celebrate(90, el.getAttribute('data-id'), 10); return; }
 
     if (action === 'exchange') {
       var amount = el.getAttribute('data-amount');
@@ -1489,6 +1997,10 @@
     }
   });
 
+  document.addEventListener('change', function (event) {
+    if (event.target.id === 'shop-rarity') { shopRarity = event.target.value; render(); }
+    if (event.target.id === 'shop-sort') { shopSort = event.target.value; render(); }
+  });
   document.getElementById('term-scrim').addEventListener('click', closeTerm);
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && !document.getElementById('term-panel').hidden) closeTerm();
