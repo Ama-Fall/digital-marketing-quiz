@@ -53,7 +53,7 @@ diagrams.forEach(d => {
 });
 
 /* Run the real visualHtml from app.js with stubs. */
-const src = app.match(/function visualHtml\(q, labeled\) \{[\s\S]*?\n  \}/)[0];
+const src = app.match(/function visualHtml\(q, labeled, hiddenNote\) \{[\s\S]*?\n  \}/)[0];
 const visualHtml = new Function('VISUALS', 'escapeHtml', 'terms',
   src + '; return visualHtml;')(V, s => String(s).replace(/"/g, '&quot;'), s => s);
 mapped.forEach(id => {
@@ -69,6 +69,8 @@ check('visualHtml: unmapped question renders nothing', visualHtml({ id: 'q1' }, 
 /* Gating in app.js: blank only while unanswered, labelled only in the
    explanation, and Second Chance returns before quiz.chosen is set. */
 check('blank gated on !answered', app.includes("(answered ? '' : visualHtml(q, false))"));
+check('flashcards label only when flipped',
+  app.includes("visualHtml({ id: card.questionId }, fc.flipped"));
 check('labelled only via explanationHtml',
   (app.match(/visualHtml\(q, true\)/g) || []).length === 1 &&
   app.indexOf('visualHtml(q, true)') > app.indexOf('function explanationHtml') &&
@@ -82,7 +84,7 @@ const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
 check('visuals.js loads after data.js, before app.js',
   html.indexOf('data.js') < html.indexOf('visuals.js') && html.indexOf('visuals.js') < html.indexOf('app.js'));
-check('sw precaches visuals.js at dmq-v11', sw.includes("'visuals.js'") && sw.includes("'dmq-v11'"));
+check('sw precaches visuals.js at dmq-v12', sw.includes("'visuals.js'") && sw.includes("'dmq-v12'"));
 
 /* Answer-length audit (content untouched, reported as found). */
 let strict = 0, tied = 0, shortest = 0; const pos = [0, 0, 0, 0];

@@ -258,7 +258,7 @@ body {
   background-attachment: fixed, fixed, fixed, scroll, scroll, scroll;
   font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 17px; line-height: 1.55;
-  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  padding-bottom: calc(94px + env(safe-area-inset-bottom));
   overflow-x: hidden;
 }
 ::selection { background: var(--accent); color: var(--accent-ink); }
@@ -755,27 +755,35 @@ label.field-label { display: block; font-weight: 800; margin: 15px 0 6px; }
 .form-msg.good { color: var(--good); }
 .form-msg.bad { color: var(--bad); }
 
-/* ---------- tab bar ---------- */
+/* ---------- bottom action bar ----------
+   The Healthcare Core Facts pattern in studio colours: fixed to the
+   bottom at every width, safe area included, buttons centred and
+   capped so a laptop bar does not stretch edge to edge, and body
+   padding below the content so it never covers an answer. The active
+   tab is filled and ringed as well as coloured, and carries
+   aria-current. */
 .tab-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   background: var(--header);
   background: color-mix(in srgb, var(--header) 93%, transparent);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  display: flex; gap: 6px;
-  padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+  display: flex; justify-content: center; gap: 6px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
   border-top: 1px solid rgba(255, 255, 255, .13);
 }
 .tab-bar button {
-  flex: 1; background: none; border: 0; color: var(--header-muted); border-radius: 16px;
+  flex: 1; max-width: 220px; min-width: 0; background: none; border: 1px solid transparent; color: var(--header-muted); border-radius: 16px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   padding: 7px 4px 6px; font-size: .8rem; font-weight: 800; min-height: 59px;
   transition: background-color .16s ease, color .16s ease;
 }
 .tab-bar button svg { width: 23px; height: 23px; }
 .tab-bar button[aria-current="page"] {
-  color: var(--header-accent); background: var(--tab-active);
+  color: var(--header-ink); background: var(--tab-active);
+  border-color: rgba(255, 255, 255, .16);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
 }
+.tab-bar button[aria-current="page"] svg { color: var(--header-accent); }
 
 /* ---------- term panel: bottom sheet on phones, side panel on desktop ---------- */
 .term-scrim { position: fixed; inset: 0; background: rgba(3, 7, 5, .66); z-index: 40; }
@@ -810,7 +818,7 @@ label.field-label { display: block; font-weight: 800; margin: 15px 0 6px; }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(94px + env(safe-area-inset-bottom)); z-index: 55;
+  bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 55;
   background: var(--surface-3); color: var(--ink); font-weight: 820;
   border: 1.5px solid var(--accent);
   padding: 12px 19px; border-radius: 999px; box-shadow: var(--shadow);
@@ -843,13 +851,6 @@ label.field-label { display: block; font-weight: 800; margin: 15px 0 6px; }
   .hero { grid-template-columns: minmax(0, 1fr) 222px; align-items: center; }
 }
 @media (min-width: 860px) {
-  body { padding-bottom: 0; }
-  .tab-bar {
-    position: static; justify-content: center; gap: 6px;
-    padding: 7px 16px; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .10);
-  }
-  .tab-bar button { flex: none; flex-direction: row; gap: 8px; min-height: 47px; padding: 8px 21px; border-radius: 999px; font-size: .95rem; }
-  .tab-bar button svg { width: 19px; height: 19px; }
   .hero { grid-template-columns: minmax(0, 1fr) 250px; align-items: center; }
   .hero-character { max-width: 238px; }
   .profile-grid { grid-template-columns: 292px minmax(0, 1fr); align-items: start; }
@@ -863,7 +864,6 @@ label.field-label { display: block; font-weight: 800; margin: 15px 0 6px; }
     border-top: 0; border-left: 3px solid var(--accent); border-radius: 0;
     padding: 24px 25px;
   }
-  .toast { bottom: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -907,3 +907,109 @@ label.field-label { display: block; font-weight: 800; margin: 15px 0 6px; }
   .customizer-grid { grid-template-columns: 252px minmax(0, 1fr); }
   .customizer-grid .profile-character { position: sticky; top: 16px; margin: 0; }
 }
+
+/* ---------- character sliders ----------
+   Height, build and body shape: a studio fader, ends named, value in
+   words and numbers under it. The track and thumb are sized for a
+   thumb, not a mouse, in both engine spellings. */
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider-row > span {
+  font-size: .78rem; font-weight: 820; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .07em; flex: none;
+}
+.slider-row input[type="range"] {
+  flex: 1; min-width: 0; min-height: 47px; margin: 0; background: transparent;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+.slider-row input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--accent), var(--accent-3) 62%, var(--accent-2));
+}
+.slider-row input[type="range"]::-moz-range-track {
+  height: 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--accent), var(--accent-3) 62%, var(--accent-2));
+}
+.slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -11px;
+  border-radius: 50%; background: var(--ink); border: 3px solid var(--accent);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .4);
+}
+.slider-row input[type="range"]::-moz-range-thumb {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--ink); border: 3px solid var(--accent);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .4);
+}
+.trait-note output { font-weight: 860; color: var(--ink); }
+
+/* ---------- flashcards ----------
+   One monitor card in the studio: aqua record edge on the front,
+   marigold on the back, the fine grid behind the words. Only the
+   showing face is in the page, so the flip is a short turn-in rather
+   than a two faced card hiding its answer in the markup. */
+.fc-stats { font-weight: 760; }
+.fc-filters { display: grid; gap: 12px; margin: 16px 0 8px; }
+.fc-filters label { display: grid; gap: 5px; font-size: .82rem; font-weight: 820; color: var(--muted); max-width: 520px; }
+.fc-filters select {
+  min-height: 49px; width: 100%; padding: 8px 12px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
+  font: inherit; font-size: .95rem; font-weight: 720;
+}
+.fc-position { font-weight: 850; margin: 18px 0 8px; }
+.fc-mark { padding: 2px 10px; border-radius: 999px; font-size: .8rem; white-space: nowrap; }
+.fc-mark-known { background: var(--good-bg); color: var(--good); border: 1px solid var(--good-line); }
+.fc-mark-review { background: var(--gold-bg); color: var(--gold); border: 1px solid var(--gold); }
+.fc-bar { margin-bottom: 16px; }
+.flashcard { max-width: 680px; margin: 0 auto; cursor: pointer; border-radius: 24px; perspective: 1200px; }
+.flashcard-face {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; gap: 15px;
+  min-height: 330px; padding: 36px 26px 28px; border-radius: 24px; overflow: hidden;
+  border: 1.5px solid var(--line); border-top: 6px solid var(--accent);
+  background:
+    radial-gradient(420px 220px at 50% -60px, var(--wash-2), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(160deg, var(--hero-a), var(--hero-b) 68%);
+  background-size: auto, 32px 32px, auto;
+  box-shadow: var(--shadow);
+  animation: fc-turn .32s ease;
+}
+.flashcard.flipped .flashcard-face {
+  border-top-color: var(--accent-3);
+  background:
+    radial-gradient(420px 220px at 50% -60px, var(--wash-3), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(160deg, var(--hero-a), var(--hero-b) 68%);
+  background-size: auto, 32px 32px, auto;
+}
+@keyframes fc-turn {
+  from { transform: rotateY(72deg); opacity: .35; }
+  to { transform: rotateY(0); opacity: 1; }
+}
+.flashcard-face::before {
+  content: ""; position: absolute; top: 14px; left: 16px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--record);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, .3), 0 0 12px var(--record);
+}
+.fc-kicker {
+  color: var(--accent); font-size: .76rem; font-weight: 900;
+  letter-spacing: .14em; text-transform: uppercase; margin: 0; max-width: 52ch;
+}
+.flashcard.flipped .fc-kicker { color: var(--accent-3); }
+.fc-front-text { font-size: 1.34rem; font-weight: 780; line-height: 1.42; margin: 0; max-width: 36ch; overflow-wrap: break-word; }
+.fc-front-text.fc-term { font-size: 2rem; font-weight: 860; letter-spacing: -.02em; }
+.fc-back-text { font-size: 1.16rem; line-height: 1.58; margin: 0; max-width: 48ch; overflow-wrap: break-word; }
+.fc-extra { color: var(--muted); line-height: 1.58; margin: 0; max-width: 50ch; overflow-wrap: break-word; }
+.fc-extra-label { color: var(--accent-2); font-size: .76rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.fc-hint { color: var(--muted); font-size: .84rem; font-weight: 760; margin: 0; }
+.flashcard .quiz-visual { margin: 2px auto 0; width: 100%; max-width: 460px; }
+.fc-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 18px 0 12px; }
+.fc-actions .btn { flex: 1 1 138px; max-width: 220px; min-height: 56px; }
+.btn.fc-review-btn { background: var(--gold-bg); color: var(--gold); border-color: var(--gold); box-shadow: none; }
+@media (max-width: 430px) {
+  .flashcard-face { min-height: 300px; padding: 32px 18px 24px; }
+  .fc-actions .btn { flex-basis: 44%; }
+  .tab-bar { gap: 4px; padding-left: 8px; padding-right: 8px; }
+  .tab-bar button { font-size: .76rem; padding-left: 2px; padding-right: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .flashcard-face { animation: none; } }
