@@ -479,6 +479,10 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
   font-size: clamp(1.3rem, 5.4vw, 1.56rem); font-weight: 800; letter-spacing: -.016em;
   line-height: 1.38; margin-bottom: 20px; max-width: none; text-wrap: pretty;
 }
+.quiz-visual { margin: 0 auto 18px; max-width: 500px; }
+.quiz-visual-art svg { display: block; width: 100%; height: auto; }
+.quiz-visual figcaption { margin-top: 8px; font-size: .92rem; line-height: 1.5; color: var(--muted); }
+.feedback .quiz-visual { margin: 16px auto 4px; }
 .choices { display: grid; gap: 11px; }
 /* Answer text runs long and balanced, so choices are roomy keys with a
    fixed letter tile and text that wraps cleanly at any length. */

@@ -2224,6 +2224,7 @@
   var TERMS = root.QUIZ_TERMS && typeof root.QUIZ_TERMS === 'object' ? root.QUIZ_TERMS : {};
   var WHY_WRONG = root.QUIZ_WHY_WRONG && typeof root.QUIZ_WHY_WRONG === 'object' ? root.QUIZ_WHY_WRONG : {};
   var MATCHER = termMatcher(TERMS);
+  var VISUALS = root.QUIZ_VISUALS && typeof root.QUIZ_VISUALS === 'object' ? root.QUIZ_VISUALS : { diagrams: {}, questions: {} };
   var MODULE_NAME = {};
   MODULES.forEach(function (m) { MODULE_NAME[String(m.id)] = m.name; });
 
@@ -2468,6 +2469,21 @@
           letters[i] + '</span>' + terms(q.choices[i]) + '</p><p>' + terms(wrongWhy(q, i)) + '</p></div>';
       }).join('') + '</details>';
   }
+  /* Light diagrams (visuals.js), mapped by stable question id. Before a
+     final answer only the blank version renders: no text in the SVG, a
+     neutral caption and a neutral aria-label, so nothing leaks and a
+     Second Chance first try (quiz.chosen still null) stays a real retry.
+     The labelled version appears only inside the explanation. */
+  function visualHtml(q, labeled) {
+    var d = VISUALS.diagrams && VISUALS.diagrams[(VISUALS.questions || {})[q.id]];
+    if (!d || typeof d.svg !== 'function') return '';
+    return '<figure class="quiz-visual">' +
+      '<div class="quiz-visual-art" role="img" aria-label="' +
+      escapeHtml(labeled ? d.alt : 'Unlabelled diagram. Labels are hidden until you answer.') + '">' +
+      d.svg(!!labeled) + '</div>' +
+      '<figcaption>' + (labeled ? terms(d.caption) : 'Labels hidden until you answer.') +
+      '</figcaption></figure>';
+  }
   function explanationHtml(q, chosen) {
     var correct = chosen === q.answer;
     var reason = correct ? null : wrongWhy(q, chosen);
@@ -2476,6 +2492,7 @@
           '<p class="why-correct"><strong>Correct answer:</strong> ' + terms(q.choices[q.answer]) + '</p>'
         : '') +
       '<p style="margin:0">' + terms(q.why) + '</p>' +
+      visualHtml(q, true) +
       whyOthersHtml(q, reason ? chosen : null);
   }
 
@@ -2493,6 +2510,7 @@
         .replace('<svg', '<svg width="18" height="18" style="vertical-align:-3px"') + ' ' + save.currentStreak + '</span></div>' +
       '<span class="module-tag">' + escapeHtml(moduleName(q)) + (q.adsManager ? ' &middot; Ads Manager' : '') + '</span>' +
       '<h1 class="question-text" tabindex="-1">' + terms(q.q) + '</h1>' +
+      (answered ? '' : visualHtml(q, false)) +
       (answered?'':renderPowerupBar(q)) + hintHtml(q) +
       '<div class="choices">' + q.choices.map(function (choice, i) {
         var cls = 'choice', note = '', mark = letters[i];
