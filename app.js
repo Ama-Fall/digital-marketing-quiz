@@ -298,6 +298,39 @@
     bottoms: 'indigo-jeans', accessory: 'accessory-none', aura: 'aura-none'
   };
 
+
+  /* ================= power-ups =================
+     Mechanics adapted from classroom quiz power-up ideas (double points,
+     answer elimination, streak protection, second chances and optional
+     risk/reward), with original names, text and art. No timers or
+     multiplayer effects: this quiz has neither. Power-ups are earned
+     deterministically or bought cheaply with study coins. There are no
+     random packs, loot boxes or real-money purchases. */
+  var POWERUPS = [
+    { id:'double-xp', name:'Double XP', short:'2x XP', price:25, desc:'Double XP for your next 3 answered questions.' },
+    { id:'round-boost', name:'Campaign Boost', short:'+50% XP', price:35, desc:'50% more XP until you finish a round.' },
+    { id:'coin-rush', name:'Coin Rush', short:'+3 coins', price:30, desc:'3 extra coins for every correct answer until you finish a round.' },
+    { id:'double-jeopardy', name:'Double Jeopardy', short:'Risk 10', price:15, desc:'Optional: stake 10 coins on one question. Right returns the stake, pays 10 bonus coins and doubles that question XP. Wrong loses only the 10-coin stake.' },
+    { id:'fifty-fifty', name:'50/50', short:'50/50', price:18, desc:'Remove exactly two wrong answers from this question.' },
+    { id:'eraser', name:'Eraser', short:'Erase 1', price:12, desc:'Remove one wrong answer from this question.' },
+    { id:'streak-shield', name:'Streak Shield', short:'Shield', price:20, desc:'Stay armed until a wrong answer. That answer does not break your streak.' },
+    { id:'second-chance', name:'Second Chance', short:'Retry', price:22, desc:'Stay armed until a wrong first try, then answer that question again.' },
+    { id:'hint', name:'Course Hint', short:'Hint', price:10, desc:'Show the module focus and a relevant course-term definition.' }
+  ];
+  var POWERUP_ITEMS = {};
+  POWERUPS.forEach(function(x){ POWERUP_ITEMS[x.id]=x; });
+  var STARTER_POWERUPS = { 'double-xp':2, 'round-boost':1, 'coin-rush':1,
+    'double-jeopardy':2, 'fifty-fifty':2, 'eraser':2, 'streak-shield':1,
+    'second-chance':1, 'hint':2 };
+  function defaultActivePowerups() {
+    return { doubleXP:0, roundBoost:false, coinRush:false, shield:false,
+      secondChance:false, jeopardyStake:0, aids:{} };
+  }
+  function grantPowerup(save,id,count) {
+    if (!POWERUP_ITEMS[id]) return;
+    save.powerups[id] = Math.min(99,(save.powerups[id]||0)+(count||1));
+  }
+
   /* ================= save shape ================= */
   function defaultSave() {
     return {
@@ -311,7 +344,10 @@
       missedIds: [],
       owned: Object.keys(DEFAULT_EQUIPPED).map(function (s) { return DEFAULT_EQUIPPED[s]; }),
       equipped: Object.assign({}, DEFAULT_EQUIPPED),
-      totalAnswered: 0, totalCorrect: 0
+      totalAnswered: 0, totalCorrect: 0,
+      powerups: Object.assign({}, STARTER_POWERUPS), powerupStarter: true,
+      activePowerups: defaultActivePowerups(), roundsCompleted: 0,
+      lastDailyRewardDate: null, rewardedRounds: []
     };
   }
 
@@ -356,6 +392,33 @@
         if (ITEMS[id] && ITEMS[id].slot === slot && s.owned.indexOf(id) >= 0) s.equipped[slot] = id;
       });
     }
+    /* Old saves have no inventory: grant the starter set once. A save
+       that already has an inventory is preserved exactly, even if empty. */
+    if (raw.powerups && typeof raw.powerups === 'object' && !Array.isArray(raw.powerups)) {
+      s.powerups = {};
+      POWERUPS.forEach(function(x){ s.powerups[x.id]=Math.min(99,int(raw.powerups[x.id])); });
+      s.powerupStarter = raw.powerupStarter !== false;
+    }
+    if (raw.activePowerups && typeof raw.activePowerups === 'object') {
+      var a=raw.activePowerups, out=defaultActivePowerups();
+      out.doubleXP=Math.min(3,int(a.doubleXP));
+      ['roundBoost','coinRush','shield','secondChance'].forEach(function(k){out[k]=a[k]===true;});
+      out.jeopardyStake=a.jeopardyStake===10?10:0;
+      if (a.aids && typeof a.aids==='object' && !Array.isArray(a.aids)) {
+        Object.keys(a.aids).slice(0,60).forEach(function(qid){
+          var aid=a.aids[qid]; if(!aid||typeof aid!=='object')return;
+          out.aids[String(qid).slice(0,40)]={
+            eliminated:Array.isArray(aid.eliminated)?Array.from(new Set(aid.eliminated.map(function(n){return int(n);}))).filter(function(n){return n<8;}).slice(0,3):[],
+            hint:aid.hint===true,
+            retryChoice:(typeof aid.retryChoice==='number'&&aid.retryChoice>=0&&aid.retryChoice<8)?Math.floor(aid.retryChoice):null
+          };
+        });
+      }
+      s.activePowerups=out;
+    }
+    s.roundsCompleted=int(raw.roundsCompleted);
+    s.lastDailyRewardDate=/^\d{4}-\d{2}-\d{2}$/.test(raw.lastDailyRewardDate||'')?raw.lastDailyRewardDate:null;
+    s.rewardedRounds=Array.isArray(raw.rewardedRounds)?raw.rewardedRounds.filter(function(x){return typeof x==='string';}).slice(-30):[];
     return s;
   }
 
@@ -379,25 +442,125 @@
   }
 
   /* ================= earning and spending ================= */
+  function aidFor(save, questionId, create) {
+    var key=String(questionId);
+    if (!save.activePowerups.aids[key] && create)
+      save.activePowerups.aids[key]={eliminated:[],hint:false,retryChoice:null};
+    return save.activePowerups.aids[key] || {eliminated:[],hint:false,retryChoice:null};
+  }
+  function activatePowerup(save, id, question) {
+    var item=POWERUP_ITEMS[id], a=save.activePowerups;
+    if (!item) return {ok:false,reason:'Unknown power-up.'};
+    if (!(save.powerups[id]>0)) return {ok:false,reason:'You do not have one yet.'};
+    if (id==='double-xp' && a.doubleXP) return {ok:false,reason:'Already active.'};
+    if (id==='round-boost' && a.roundBoost) return {ok:false,reason:'Already active.'};
+    if (id==='coin-rush' && a.coinRush) return {ok:false,reason:'Already active.'};
+    if (id==='streak-shield' && a.shield) return {ok:false,reason:'Already armed.'};
+    if (id==='second-chance' && a.secondChance) return {ok:false,reason:'Already armed.'};
+    if (id==='double-jeopardy') {
+      if (a.jeopardyStake) return {ok:false,reason:'A stake is already active.'};
+      if (save.coins<10) return {ok:false,reason:'Needs 10 coins for the stake.'};
+    }
+    var aid=question?aidFor(save,question.id,true):null;
+    if ((id==='fifty-fifty'||id==='eraser'||id==='hint') && !question)
+      return {ok:false,reason:'Use it during a question.'};
+    if (id==='hint' && aid.hint) return {ok:false,reason:'Hint already shown.'};
+    if (id==='fifty-fifty' && aid.eliminated.length>=2) return {ok:false,reason:'Two wrong answers are already removed.'};
+    if (id==='eraser' && aid.eliminated.length>=3) return {ok:false,reason:'No wrong answers left to erase.'};
+    save.powerups[id]--;
+    if (id==='double-xp') a.doubleXP=3;
+    else if (id==='round-boost') a.roundBoost=true;
+    else if (id==='coin-rush') a.coinRush=true;
+    else if (id==='streak-shield') a.shield=true;
+    else if (id==='second-chance') a.secondChance=true;
+    else if (id==='double-jeopardy') { save.coins-=10; a.jeopardyStake=10; }
+    else if (id==='hint') aid.hint=true;
+    else if (id==='fifty-fifty' || id==='eraser') {
+      var target=id==='fifty-fifty'?2:aid.eliminated.length+1;
+      question.choices.forEach(function(_,i){
+        if (aid.eliminated.length<target && i!==question.answer &&
+            aid.eliminated.indexOf(i)<0 && aid.retryChoice!==i) aid.eliminated.push(i);
+      });
+    }
+    return {ok:true,item:item,aid:aid};
+  }
+  function buyPowerup(save,id) {
+    var item=POWERUP_ITEMS[id];
+    if(!item)return{ok:false,reason:'unknown'};
+    if(save.coins<item.price)return{ok:false,reason:'coins',need:item.price-save.coins};
+    save.coins-=item.price; grantPowerup(save,id,1);
+    return{ok:true,item:item};
+  }
+  function consumeSecondChance(save,questionId,choice) {
+    if(!save.activePowerups.secondChance)return false;
+    save.activePowerups.secondChance=false;
+    aidFor(save,questionId,true).retryChoice=choice;
+    return true;
+  }
   function applyAnswer(save, correct, questionId, today) {
     updateDailyStreak(save, today);
-    var bonus = 0, xp;
+    var a=save.activePowerups, bonus=0, base, coins=correct?3:1, drops=[], notes=[];
     if (correct) {
       save.currentStreak += 1;
       save.bestStreak = Math.max(save.bestStreak, save.currentStreak);
       bonus = streakBonus(save.currentStreak);
-      xp = XP_CORRECT + bonus;
+      base = XP_CORRECT + bonus;
+      var milestone={3:5,5:5,10:10,20:10,30:10,40:10}[save.currentStreak]||0;
+      coins += milestone;
+      if (milestone) notes.push(save.currentStreak+' streak +'+milestone+' coins');
+      var drop={5:'fifty-fifty',10:'double-xp',15:'streak-shield',20:'coin-rush',30:'round-boost',40:'second-chance'}[save.currentStreak];
+      if (drop) { grantPowerup(save,drop,1); drops.push(drop); }
+      if (a.coinRush) { coins+=3; notes.push('Coin Rush +3'); }
       save.totalCorrect += 1;
       save.missedIds = save.missedIds.filter(function (id) { return id !== questionId; });
     } else {
-      save.currentStreak = 0;
-      xp = XP_WRONG;
+      if (a.shield) { a.shield=false; notes.push('Streak Shield used'); }
+      else save.currentStreak = 0;
+      base = XP_WRONG;
       if (questionId != null && save.missedIds.indexOf(questionId) < 0) save.missedIds.push(questionId);
     }
+    var multiplier=1;
+    if (a.roundBoost) multiplier=1.5;
+    if (a.doubleXP) multiplier=2;
+    if (a.jeopardyStake && correct) multiplier=2;
+    var xp=Math.ceil(base*multiplier);
+    if (a.doubleXP) a.doubleXP--;
+    if (a.jeopardyStake) {
+      if (correct) { coins+=20; notes.push('Double Jeopardy won: stake back +10'); }
+      else notes.push('Double Jeopardy stake lost');
+      a.jeopardyStake=0;
+    }
+    delete a.aids[String(questionId)];
     save.totalAnswered += 1;
     save.lifetimeXP += xp;
     save.xpBalance += xp;
-    return { xp: xp, bonus: bonus, streak: save.currentStreak };
+    save.coins=Math.max(0,save.coins+coins);
+    return { xp:xp, baseXP:base, bonus:bonus, streak:save.currentStreak,
+      coins:coins, drops:drops, notes:notes, multiplier:multiplier };
+  }
+  function completeRound(save, opts) {
+    opts=opts||{};
+    var total=int(opts.total), score=Math.min(total,int(opts.score));
+    var today=opts.today||localDateStr(), roundId=String(opts.roundId||'');
+    if (!total) return {coins:0,drops:[],already:true};
+    if (roundId && save.rewardedRounds.indexOf(roundId)>=0)
+      return {coins:0,completion:0,perfect:0,daily:0,drops:[],already:true};
+    var completion=Math.min(30,2*total);
+    var perfect=(score===total && total>=5)?Math.min(60,3*total):0;
+    var daily=save.lastDailyRewardDate===today?0:20;
+    var rotation=['hint','eraser','fifty-fifty','double-xp','streak-shield','second-chance','double-jeopardy','coin-rush','round-boost'];
+    var drops=[rotation[save.roundsCompleted%rotation.length]];
+    if (score/total>=.8) drops.push('eraser');
+    if (perfect) { drops.push('double-xp'); drops.push('fifty-fifty'); }
+    drops.forEach(function(id){grantPowerup(save,id,1);});
+    save.coins+=completion+perfect+daily;
+    save.roundsCompleted++;
+    if (daily) save.lastDailyRewardDate=today;
+    save.activePowerups.roundBoost=false;
+    save.activePowerups.coinRush=false;
+    if (roundId) { save.rewardedRounds.push(roundId); save.rewardedRounds=save.rewardedRounds.slice(-30); }
+    return {coins:completion+perfect+daily,completion:completion,perfect:perfect,
+      daily:daily,drops:drops,already:false};
   }
 
   function recordHistory(save, mode, score, total, today) {
@@ -534,7 +697,10 @@
     buyItem: buyItem, equipItem: equipItem,
     encodeBackup: encodeBackup, decodeBackup: decodeBackup,
     escapeHtml: escapeHtml, termMatcher: termMatcher, linkTerms: linkTerms,
-    shuffle: shuffle, characterSVG: characterSVG, rarityOf: rarityOf
+    shuffle: shuffle, characterSVG: characterSVG, rarityOf: rarityOf,
+    POWERUPS:POWERUPS, POWERUP_ITEMS:POWERUP_ITEMS, STARTER_POWERUPS:STARTER_POWERUPS,
+    activatePowerup:activatePowerup, buyPowerup:buyPowerup, grantPowerup:grantPowerup,
+    consumeSecondChance:consumeSecondChance, completeRound:completeRound, aidFor:aidFor
   };
   root.DMQ = DMQ;
   if (typeof module !== 'undefined' && module.exports) module.exports = DMQ;
@@ -1384,8 +1550,9 @@
       '<section class="section card"><h2>How XP and coins work</h2>' +
         '<p>Correct answer: <strong>+10 XP</strong>. Wrong answer: <strong>+2 XP</strong>, because you still read the explanation. ' +
         'Streaks pay extra on every correct answer: <strong>+3</strong> at 3 in a row, <strong>+5</strong> at 5, <strong>+10</strong> at 10 or more.</p>' +
-        '<p style="margin:0">In the shop, <strong>10 XP exchanges for 5 coins</strong>. One good Quick 10 covers a starter item. ' +
-        'Coins only come from XP you earned. There is nothing to buy with real money and nothing random.</p></section>' +
+        '<p>Coins now land as you study too: <strong>3 for a correct answer, 1 for a wrong one</strong>, streak bonuses, ' +
+        'round and perfect-round bonuses, and <strong>20 coins for your first finished round each day</strong>. Finished rounds also earn power-ups.</p>' +
+        '<p style="margin:0">In the shop, <strong>10 XP still exchanges for 5 more coins</strong>. There is nothing to buy with real money and no random packs.</p></section>' +
 
       (save.history.length
         ? '<section class="section card"><h2>Recent quizzes</h2><ul class="history-list">' +
@@ -1415,9 +1582,68 @@
     }
     if (!questions.length) { toast('No questions in that set yet.'); return; }
     quiz = { mode: modeId, label: label, questions: questions, index: 0,
-             answers: [], chosen: null, xpEarned: 0, finished: false };
+             answers: [], chosen: null, xpEarned: 0, coinsEarned: 0, drops: [], reward: null,
+             roundId: Date.now()+'-'+Math.random().toString(36).slice(2), finished: false };
     screen = 'quiz';
     render();
+  }
+
+
+  function powerupNames(ids) {
+    return (ids||[]).map(function(id){return POWERUP_ITEMS[id]?POWERUP_ITEMS[id].name:id;}).join(', ');
+  }
+  function powerupState(item,q) {
+    var a=save.activePowerups, aid=aidFor(save,q.id,false);
+    if(item.id==='double-xp'&&a.doubleXP)return{active:true,text:'Active, '+a.doubleXP+' left'};
+    if(item.id==='round-boost'&&a.roundBoost)return{active:true,text:'Active this round'};
+    if(item.id==='coin-rush'&&a.coinRush)return{active:true,text:'Active this round'};
+    if(item.id==='streak-shield'&&a.shield)return{active:true,text:'Armed'};
+    if(item.id==='second-chance'&&a.secondChance)return{active:true,text:'Armed'};
+    if(item.id==='double-jeopardy'&&a.jeopardyStake)return{active:true,text:'10 coins staked'};
+    if(item.id==='hint'&&aid.hint)return{active:true,text:'Shown below'};
+    if(item.id==='fifty-fifty'&&aid.eliminated.length>=2)return{active:true,text:'Two removed'};
+    if(!(save.powerups[item.id]>0))return{disabled:true,text:'None left'};
+    if(item.id==='double-jeopardy'&&save.coins<10)return{disabled:true,text:'Needs 10 coins'};
+    if(item.id==='eraser'&&aid.eliminated.length>=3)return{disabled:true,text:'Nothing to erase'};
+    return{text:item.short};
+  }
+  function renderPowerupBar(q) {
+    return '<section class="powerup-bar" aria-label="Power-ups"><div class="powerup-head">'+
+      '<strong>Power-ups</strong><span class="small muted">Tap before answering. XP multipliers do not stack; the highest applies.</span></div>'+
+      '<div class="powerup-grid">'+POWERUPS.map(function(item){
+        var st=powerupState(item,q);
+        return '<button type="button" class="powerup-btn'+(st.active?' active':'')+'" data-action="powerup" data-id="'+item.id+'"'+
+          ((st.active||st.disabled)?' disabled':'')+' title="'+escapeHtml(item.desc)+'" aria-label="'+
+          escapeHtml(item.name+', '+(save.powerups[item.id]||0)+' owned. '+item.desc+' '+st.text)+'">'+
+          '<span class="powerup-name">'+escapeHtml(item.name)+'</span>'+
+          '<span class="powerup-count">x'+(save.powerups[item.id]||0)+'</span>'+
+          '<span class="powerup-status">'+escapeHtml(st.text)+'</span></button>';
+      }).join('')+'</div></section>';
+  }
+  function hintHtml(q) {
+    if(!aidFor(save,q.id,false).hint)return '';
+    var found=null;
+    if(MATCHER){ MATCHER.lastIndex=0; var m;
+      while((m=MATCHER.exec(q.q))!==null){ var k=m[2].toLowerCase().replace(/\s+/g,' ');
+        if(TERMS[k]){found=TERMS[k];break;} if(!m[2])break; }
+      MATCHER.lastIndex=0;
+    }
+    return '<div class="hint-card" role="status"><strong>Course hint</strong><p style="margin:4px 0 0">'+
+      'This sits in <strong>'+escapeHtml(moduleName(q))+'</strong>. '+
+      (found?'<strong>'+escapeHtml(found.title)+':</strong> '+escapeHtml(found.def)
+        :'Look for the choice that directly serves the business goal in the question, and be suspicious of absolute promises.')+
+      '</p></div>';
+  }
+  function renderPowerupShelf() {
+    return '<section class="section"><h2>Power-ups</h2><p class="muted">Earned from streaks and finished rounds, or bought cheaply here. '+
+      'No random packs. Double Jeopardy is always optional and capped at a 10-coin stake.</p><div class="powerup-shelf">'+
+      POWERUPS.map(function(item){
+        var afford=save.coins>=item.price;
+        return '<article class="powerup-card"><div class="powerup-card-top"><strong>'+escapeHtml(item.name)+'</strong>'+
+          '<span class="powerup-count">x'+(save.powerups[item.id]||0)+'</span></div><p>'+escapeHtml(item.desc)+'</p>'+
+          '<button type="button" class="btn small-btn '+(afford?'':'secondary')+'" data-action="buy-powerup" data-id="'+item.id+'"'+
+          (afford?'':' disabled')+'>'+(afford?'Buy 1 for '+item.price+' coins':'Need '+(item.price-save.coins)+' more coins')+'</button></article>';
+      }).join('')+'</div></section>';
   }
 
   function renderQuiz() {
@@ -1434,14 +1660,20 @@
         .replace('<svg', '<svg width="18" height="18" style="vertical-align:-3px"') + ' ' + save.currentStreak + '</span></div>' +
       '<span class="module-tag">' + escapeHtml(moduleName(q)) + (q.adsManager ? ' &middot; Ads Manager' : '') + '</span>' +
       '<h1 class="question-text" tabindex="-1">' + terms(q.q) + '</h1>' +
+      (answered?'':renderPowerupBar(q)) + hintHtml(q) +
       '<div class="choices">' + q.choices.map(function (choice, i) {
         var cls = 'choice', note = '', mark = letters[i];
+        var aid = aidFor(save,q.id,false);
+        var removed = !answered && aid.eliminated.indexOf(i)>=0;
+        var firstTry = !answered && aid.retryChoice===i;
+        if (removed) { cls += ' removed locked'; mark = CROSS; note = '<span class="choice-note">Removed by power-up</span>'; }
+        if (firstTry) { cls += ' wrong locked'; mark = CROSS; note = '<span class="choice-note">First try. Pick again.</span>'; }
         if (answered && i === q.answer) { cls += ' correct locked'; mark = CHECK; note = '<span class="choice-note">Correct answer</span>'; }
         else if (answered && i === quiz.chosen) { cls += ' wrong locked'; mark = CROSS; note = '<span class="choice-note">Your answer</span>'; }
         else if (answered) cls += ' locked';
         return '<div class="' + cls + '" data-choice="' + i + '">' +
           '<button type="button" class="choice-letter" data-action="choice" data-index="' + i + '"' +
-          (answered ? ' disabled' : '') + ' aria-label="Choose ' + letters[i] + ': ' + escapeHtml(choice) + '">' +
+          ((answered||removed||firstTry) ? ' disabled' : '') + ' aria-label="Choose ' + letters[i] + ': ' + escapeHtml(choice) + '">' +
           mark + '</button><div class="choice-body">' + terms(choice) + note + '</div></div>';
       }).join('') + '</div>' +
       (answered
@@ -1450,7 +1682,10 @@
           (record.correct ? CHECK.replace('<svg', '<svg width="22" height="22"') + ' Correct'
                           : CROSS.replace('<svg', '<svg width="22" height="22"') + ' Not quite') +
           '<span class="xp-chip">+' + record.xp + ' XP' +
-          (record.bonus ? ' (includes +' + record.bonus + ' streak bonus)' : '') + '</span></div>' +
+          (record.bonus ? ' (includes +' + record.bonus + ' streak bonus)' : '') + '</span>' +
+          '<span class="xp-chip">'+(record.coins>=0?'+':'')+record.coins+' coins</span></div>' +
+          ((record.notes&&record.notes.length)?'<p class="small"><strong>'+escapeHtml(record.notes.join(' · '))+'</strong></p>':'') +
+          ((record.drops&&record.drops.length)?'<p class="small"><strong>Power-up earned:</strong> '+escapeHtml(powerupNames(record.drops))+'</p>':'') +
           '<p style="margin:0">' + terms(q.why) + '</p></div>' +
           '<div class="quiz-actions"><button type="button" class="quit-btn" data-action="nav" data-screen="home">Quit quiz</button>' +
           '<button type="button" class="btn" id="next-btn" data-action="next">' +
@@ -1465,11 +1700,16 @@
     var q = quiz.questions[quiz.index];
     if (i < 0 || i >= q.choices.length) return;
     var before = levelInfo(save.lifetimeXP).level;
+    var aid=aidFor(save,q.id,false);
+    if (aid.eliminated.indexOf(i)>=0 || aid.retryChoice===i) return;
     var correct = i === q.answer;
+    if (!correct && consumeSecondChance(save,q.id,i)) {
+      persist(); render(); toast('Second Chance used. Pick again.'); return;
+    }
     var result = applyAnswer(save, correct, q.id);
     quiz.chosen = i;
-    quiz.answers[quiz.index] = { id: q.id, chosen: i, correct: correct, xp: result.xp, bonus: result.bonus };
-    quiz.xpEarned += result.xp;
+    quiz.answers[quiz.index] = { id: q.id, chosen: i, correct: correct, xp: result.xp, bonus: result.bonus, coins: result.coins, notes: result.notes, drops: result.drops };
+    quiz.xpEarned += result.xp; quiz.coinsEarned += result.coins; quiz.drops=quiz.drops.concat(result.drops);
     persist();
     render();
     if (correct) celebrate(38, null, result.xp);
@@ -1490,6 +1730,8 @@
     if (!quiz.finished) {
       quiz.finished = true;
       var score = quiz.answers.filter(function (a) { return a.correct; }).length;
+      quiz.reward = completeRound(save,{score:score,total:quiz.questions.length,roundId:quiz.roundId});
+      quiz.coinsEarned += quiz.reward.coins; quiz.drops=quiz.drops.concat(quiz.reward.drops);
       recordHistory(save, quiz.label, score, quiz.questions.length);
       persist();
       lastResult = quiz;
@@ -1517,7 +1759,9 @@
     app.innerHTML = '<div class="quiz-wrap">' +
       '<section class="card score-hero"><p class="muted" style="margin:0">' + escapeHtml(r.label) + '</p>' +
       '<h1 tabindex="-1" class="score-big">' + score + ' / ' + r.questions.length + '</h1>' +
-      '<p><strong>' + pct + '%</strong> &middot; <span class="xp-chip">+' + r.xpEarned + ' XP earned</span></p>' +
+      '<p><strong>' + pct + '%</strong> &middot; <span class="xp-chip">+' + r.xpEarned + ' XP earned</span> <span class="xp-chip">'+(r.coinsEarned>=0?'+':'')+r.coinsEarned+' coins</span></p>' +
+      (r.reward?'<p class="small muted">Round bonus '+r.reward.completion+' coins'+(r.reward.perfect?' · perfect +'+r.reward.perfect:'')+(r.reward.daily?' · first round today +'+r.reward.daily:'')+'. Exchange XP in the shop for even more.</p>':'') +
+      (r.drops&&r.drops.length?'<p class="small"><strong>Power-ups earned:</strong> '+escapeHtml(powerupNames(r.drops))+'</p>':'') +
       '<p class="muted">' + (pct === 100 ? 'A clean sweep.' : pct >= 80 ? 'Strong run.' :
         pct >= 60 ? 'Solid. The review below is where the rest lives.' :
         'Good first pass. Read the review, then retry the missed ones.') + '</p>' +
@@ -1650,7 +1894,7 @@
     if (shopSort === 'name') items = items.slice().sort(function(x,y){return x.name.localeCompare(y.name);});
     app.innerHTML =
       '<h1 tabindex="-1">Shop</h1>' +
-      '<p class="muted">Everything here is cosmetic and everything is earned. No real money, nothing random.</p>' +
+      '<p class="muted">Cosmetics and power-ups, everything earned by studying. No real money, no random packs.</p>' +
       '<section class="shop-top"><div class="hero-character">' + characterSVG(save.equipped) + '</div>' +
       '<div class="card exchange-card"><h2>Exchange XP for coins</h2>' +
       '<p><strong>10 XP = 5 coins.</strong> You have <strong>' + save.xpBalance + ' spendable XP</strong> and <strong>' +
@@ -1667,6 +1911,7 @@
       (blocks ? '' : '<p class="small muted" style="margin:12px 0 0">Answer a few questions first. A correct answer is 10 XP before streak bonuses.</p>') +
       '</div></section>' +
 
+      renderPowerupShelf() +
       '<div class="filter-row" role="group" aria-label="Shop categories">' +
         [{ id: 'all', label: 'Everything' }].concat(SLOTS).map(function (s) {
           return '<button type="button" class="filter-btn" data-action="filter" data-slot="' + s.id +
@@ -1938,6 +2183,19 @@
     if (action === 'next') { closeTerm(); nextQuestion(); return; }
     if (action === 'filter') { shopFilter = el.getAttribute('data-slot'); render(); return; }
     if (action === 'preview-effect') { celebrate(90, el.getAttribute('data-id'), 10); return; }
+    if (action === 'powerup') {
+      if (!quiz || quiz.chosen!==null) return;
+      var used=activatePowerup(save,el.getAttribute('data-id'),quiz.questions[quiz.index]);
+      if (used.ok) { if(el.getAttribute('data-id')==='double-jeopardy')quiz.coinsEarned-=10;
+        persist(); toast(used.item.name+' active.'); } else toast(used.reason);
+      render(); return;
+    }
+    if (action === 'buy-powerup') {
+      var bp=buyPowerup(save,el.getAttribute('data-id'));
+      if(bp.ok){persist();toast(bp.item.name+' added to your power-ups.');}
+      else if(bp.reason==='coins')toast('You need '+bp.need+' more coins.');
+      render(); return;
+    }
 
     if (action === 'exchange') {
       var amount = el.getAttribute('data-amount');
@@ -1998,8 +2256,12 @@
   });
 
   document.addEventListener('change', function (event) {
-    if (event.target.id === 'shop-rarity') { shopRarity = event.target.value; render(); }
-    if (event.target.id === 'shop-sort') { shopSort = event.target.value; render(); }
+    if (event.target.id === 'shop-rarity' || event.target.id === 'shop-sort') {
+      var rarityEl=document.getElementById('shop-rarity'), sortEl=document.getElementById('shop-sort');
+      if (rarityEl) shopRarity=rarityEl.value;
+      if (sortEl) shopSort=sortEl.value;
+      render();
+    }
   });
   document.getElementById('term-scrim').addEventListener('click', closeTerm);
   document.addEventListener('keydown', function (event) {
