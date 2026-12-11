@@ -6,7 +6,7 @@
    Bump VERSION whenever the precache list changes; old caches are deleted
    on activate. All paths are relative so this works under a GitHub Pages
    subpath such as /digital-marketing-quiz/. */
-const VERSION = 'dmq-v6';
+const VERSION = 'dmq-v7';
 const PRECACHE = [
   '.',
   'index.html',
@@ -58,8 +58,10 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Network-first for HTML / JS / CSS / manifest, cache as offline fallback.
+  // no-cache revalidates with the server, so GitHub Pages' 10-minute HTTP
+  // cache cannot keep serving an old deploy after a publish.
   event.respondWith(
-    fetch(req).then((res) => {
+    fetch(req, { cache: 'no-cache' }).then((res) => {
       if (res && res.ok) {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(req, copy));
