@@ -6,7 +6,7 @@
    Bump VERSION whenever the precache list changes; old caches are deleted
    on activate. All paths are relative so this works under a GitHub Pages
    subpath such as /digital-marketing-quiz/. */
-const VERSION = 'dmq-v7';
+const VERSION = 'dmq-v8';
 const PRECACHE = [
   '.',
   'index.html',
