@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital Marketing Quiz</title>
+<meta name="description" content="A digital marketing course quiz with tappable terminology, XP, coins, and a character you can dress up. Works offline.">
+<meta name="theme-color" content="#182230">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<!-- iOS home-screen app -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DM Quiz">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="34" height="34">
+      <span class="brand-name">Digital Marketing <strong>Quiz</strong></span>
+    </div>
+    <div class="stats" id="stats" aria-label="Your progress"></div>
+  </div>
+  <div class="level-track" id="level-track" aria-hidden="true"><div class="level-fill" id="level-fill"></div></div>
+</header>
+
+<nav class="tab-bar" aria-label="Main">
+  <button type="button" data-action="nav" data-screen="home" id="tab-home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Quiz</span>
+  </button>
+  <button type="button" data-action="nav" data-screen="shop" id="tab-shop">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5 5.4 4h13.2L20 8.5M4 8.5h16M4 8.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8.5M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Shop</span>
+  </button>
+  <button type="button" data-action="nav" data-screen="profile" id="tab-profile">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 21c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>Profile</span>
+  </button>
+</nav>
+
+<main id="app" class="app" tabindex="-1">
+  <p class="loading">Loading the quiz…</p>
+</main>
+
+
+<div class="term-scrim" id="term-scrim" hidden></div>
+<aside class="term-panel" id="term-panel" role="dialog" aria-modal="false" aria-labelledby="term-title" hidden>
+  <div class="term-panel-head">
+    <p class="term-kicker">Terminology</p>
+    <button type="button" class="icon-btn" data-action="close-term" id="term-close" aria-label="Close definition">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <h2 id="term-title"></h2>
+  <p id="term-def"></p>
+  <div class="term-example" id="term-example-wrap">
+    <p class="term-example-label">Example</p>
+    <p id="term-example"></p>
+  </div>
+</aside>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
