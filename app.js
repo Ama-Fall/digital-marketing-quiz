@@ -24,6 +24,10 @@
   var EXCHANGE_XP = 10;    // 10 spendable XP ...
   var EXCHANGE_COINS = 5;  // ... buys 5 coins
   var SAVE_KEY = 'dmq-save-v1';
+  /* Bump when question choices change order or wording. Saved per-question
+     power-up aids store choice indexes, so old aids must not be applied to
+     new choices (see sanitizeSave). */
+  var QUESTION_DATA_VERSION = 2;
 
   function streakBonus(streak) {
     if (streak >= 10) return 10;
@@ -347,7 +351,8 @@
       totalAnswered: 0, totalCorrect: 0,
       powerups: Object.assign({}, STARTER_POWERUPS), powerupStarter: true,
       activePowerups: defaultActivePowerups(), roundsCompleted: 0,
-      lastDailyRewardDate: null, rewardedRounds: []
+      lastDailyRewardDate: null, rewardedRounds: [],
+      questionDataVersion: QUESTION_DATA_VERSION
     };
   }
 
@@ -419,6 +424,24 @@
     s.roundsCompleted=int(raw.roundsCompleted);
     s.lastDailyRewardDate=/^\d{4}-\d{2}-\d{2}$/.test(raw.lastDailyRewardDate||'')?raw.lastDailyRewardDate:null;
     s.rewardedRounds=Array.isArray(raw.rewardedRounds)?raw.rewardedRounds.filter(function(x){return typeof x==='string';}).slice(-30):[];
+    /* Question choices were rewritten in data version 2. Per-question aids
+       (eliminated choices, a Second Chance first try, a shown hint) store
+       choice indexes from the old wording, and the quiz session itself is
+       never saved, so drop only those in-progress aids. The power-ups they
+       spent are refunded; totals, coins, streaks, history, missed ids,
+       items, inventory and armed effects (including a Jeopardy stake,
+       which simply applies to the next answered question) are untouched. */
+    if (int(raw.questionDataVersion) < QUESTION_DATA_VERSION) {
+      Object.keys(s.activePowerups.aids).forEach(function (qid) {
+        var aid = s.activePowerups.aids[qid];
+        if (aid.hint) grantPowerup(s, 'hint', 1);
+        if (aid.eliminated.length >= 2) grantPowerup(s, 'fifty-fifty', 1);
+        if (aid.eliminated.length === 1 || aid.eliminated.length > 2) grantPowerup(s, 'eraser', 1);
+        if (aid.retryChoice !== null) grantPowerup(s, 'second-chance', 1);
+      });
+      s.activePowerups.aids = {};
+    }
+    s.questionDataVersion = QUESTION_DATA_VERSION;
     return s;
   }
 
@@ -663,9 +686,11 @@
       var key = hit.toLowerCase().replace(/\s+/g, ' ');
       out += escapeHtml(plain.slice(last, start));
       if (terms[key]) {
+        /* Aria label is just the term itself, so screen readers and other
+           tools read the sentence normally instead of splicing a question
+           into the middle of it. The visible text is the term either way. */
         out += '<button type="button" class="term" data-action="term" data-term="' +
-          escapeHtml(key) + '" aria-label="What does ' + escapeHtml(terms[key].title || key) +
-          ' mean?">' + escapeHtml(hit) + '</button>';
+          escapeHtml(key) + '" aria-label="' + escapeHtml(hit) + '">' + escapeHtml(hit) + '</button>';
       } else {
         out += escapeHtml(hit);
       }
@@ -686,7 +711,8 @@
   }
 
   var DMQ = {
-    SAVE_KEY: SAVE_KEY, XP_CORRECT: XP_CORRECT, XP_WRONG: XP_WRONG,
+    SAVE_KEY: SAVE_KEY, QUESTION_DATA_VERSION: QUESTION_DATA_VERSION,
+    XP_CORRECT: XP_CORRECT, XP_WRONG: XP_WRONG,
     EXCHANGE_XP: EXCHANGE_XP, EXCHANGE_COINS: EXCHANGE_COINS,
     CATALOG: CATALOG, ITEMS: ITEMS, SLOTS: SLOTS, DEFAULT_EQUIPPED: DEFAULT_EQUIPPED,
     streakBonus: streakBonus, levelInfo: levelInfo, xpForNextLevel: xpForNextLevel,
@@ -1550,8 +1576,9 @@
       '<section class="section card"><h2>How XP and coins work</h2>' +
         '<p>Correct answer: <strong>+10 XP</strong>. Wrong answer: <strong>+2 XP</strong>, because you still read the explanation. ' +
         'Streaks pay extra on every correct answer: <strong>+3</strong> at 3 in a row, <strong>+5</strong> at 5, <strong>+10</strong> at 10 or more.</p>' +
-        '<p>Coins now land as you study too: <strong>3 for a correct answer, 1 for a wrong one</strong>, streak bonuses, ' +
-        'round and perfect-round bonuses, and <strong>20 coins for your first finished round each day</strong>. Finished rounds also earn power-ups.</p>' +
+        '<p>Coins now land as you study too: <strong>3 for a correct answer, 1 for a wrong one</strong>, plus coin streak bonuses ' +
+        'when your answer streak hits a milestone: <strong>+5 coins at 3 in a row, +5 at 5, and +10 at 10, 20, 30 and 40</strong>. ' +
+        'There are also round and perfect-round bonuses, and <strong>20 coins for your first finished round each day</strong>. Finished rounds also earn power-ups.</p>' +
         '<p style="margin:0">In the shop, <strong>10 XP still exchanges for 5 more coins</strong>. There is nothing to buy with real money and no random packs.</p></section>' +
 
       (save.history.length
