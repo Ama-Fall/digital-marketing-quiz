@@ -535,6 +535,28 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 .feedback-head { display: flex; align-items: center; gap: 10px; font-weight: 850; font-size: 1.12rem; margin-bottom: 7px; flex-wrap: wrap; }
 .feedback.good .feedback-head { color: var(--good); }
 .feedback.bad .feedback-head { color: var(--bad); }
+.why-yours { margin: 0 0 10px; }
+.why-yours strong { color: var(--bad); }
+.why-correct { margin: 0 0 8px; }
+.why-correct strong { color: var(--good); }
+.why-others { margin-top: 14px; border-top: 1px solid var(--line); }
+.why-others summary {
+  cursor: pointer; font-weight: 850; color: var(--accent);
+  padding: 12px 2px 4px; min-height: 44px; box-sizing: border-box;
+  text-underline-offset: 3px;
+}
+.why-others summary:hover { text-decoration: underline; }
+.why-others summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+.why-other { padding: 10px 0 2px; border-top: 1px dashed var(--line); }
+.why-other:first-of-type { border-top: 0; }
+.why-other p { margin: 0 0 6px; }
+.why-other-choice { font-weight: 750; color: var(--muted); }
+.why-letter {
+  display: inline-grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 8px; margin-right: 8px; vertical-align: -5px;
+  background: var(--inset); border: 1px solid var(--line);
+  color: var(--bad); font-size: .82rem; font-weight: 850;
+}
 .xp-chip {
   background: var(--gold-bg); color: var(--gold);
   border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-radius: 999px;

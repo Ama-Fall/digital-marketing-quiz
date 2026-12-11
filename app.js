@@ -7,7 +7,9 @@
    Quiz content comes from data.js:
      window.QUIZ_MODULES   [{id, name}]
      window.QUIZ_QUESTIONS [{id, module, adsManager, q, choices[4], answer, why}]
-     window.QUIZ_TERMS     {"lowercase term": {title, def, example}} */
+     window.QUIZ_TERMS     {"lowercase term": {title, def, example}}
+     window.QUIZ_WHY_WRONG {questionId: [reason or null, ...]} aligned to
+                           choices, null at the correct index */
 (function () {
   var root = typeof window !== 'undefined' ? window : globalThis;
 
@@ -2220,6 +2222,7 @@
   var MODULES = Array.isArray(root.QUIZ_MODULES) ? root.QUIZ_MODULES : [];
   var QUESTIONS = Array.isArray(root.QUIZ_QUESTIONS) ? root.QUIZ_QUESTIONS : [];
   var TERMS = root.QUIZ_TERMS && typeof root.QUIZ_TERMS === 'object' ? root.QUIZ_TERMS : {};
+  var WHY_WRONG = root.QUIZ_WHY_WRONG && typeof root.QUIZ_WHY_WRONG === 'object' ? root.QUIZ_WHY_WRONG : {};
   var MATCHER = termMatcher(TERMS);
   var MODULE_NAME = {};
   MODULES.forEach(function (m) { MODULE_NAME[String(m.id)] = m.name; });
@@ -2445,6 +2448,37 @@
       }).join('')+'</div></section>';
   }
 
+  /* Why-wrong teaching, only ever shown after a final answer. A Second
+     Chance first try reveals no reason: the specific reason would often
+     point straight at the correct choice, so the retry stays a real retry.
+     That first try still appears in the expandable list once the question
+     is finally answered, so nothing is lost. */
+  function wrongWhy(q, i) {
+    var row = WHY_WRONG[q.id];
+    return (Array.isArray(row) && typeof row[i] === 'string' && row[i]) ? row[i] : null;
+  }
+  function whyOthersHtml(q, explained) {
+    var letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    var rest = q.choices.map(function (choice, i) { return i; })
+      .filter(function (i) { return i !== q.answer && i !== explained && wrongWhy(q, i); });
+    if (!rest.length) return '';
+    return '<details class="why-others"><summary>Why the others are wrong</summary>' +
+      rest.map(function (i) {
+        return '<div class="why-other"><p class="why-other-choice"><span class="why-letter">' +
+          letters[i] + '</span>' + terms(q.choices[i]) + '</p><p>' + terms(wrongWhy(q, i)) + '</p></div>';
+      }).join('') + '</details>';
+  }
+  function explanationHtml(q, chosen) {
+    var correct = chosen === q.answer;
+    var reason = correct ? null : wrongWhy(q, chosen);
+    return (reason
+        ? '<p class="why-yours"><strong>Why your pick is wrong:</strong> ' + terms(reason) + '</p>' +
+          '<p class="why-correct"><strong>Correct answer:</strong> ' + terms(q.choices[q.answer]) + '</p>'
+        : '') +
+      '<p style="margin:0">' + terms(q.why) + '</p>' +
+      whyOthersHtml(q, reason ? chosen : null);
+  }
+
   function renderQuiz() {
     var q = quiz.questions[quiz.index];
     var answered = quiz.chosen !== null;
@@ -2485,7 +2519,7 @@
           '<span class="xp-chip">'+(record.coins>=0?'+':'')+record.coins+' coins</span></div>' +
           ((record.notes&&record.notes.length)?'<p class="small"><strong>'+escapeHtml(record.notes.join(' · '))+'</strong></p>':'') +
           ((record.drops&&record.drops.length)?'<p class="small"><strong>Power-up earned:</strong> '+escapeHtml(powerupNames(record.drops))+'</p>':'') +
-          '<p style="margin:0">' + terms(q.why) + '</p></div>' +
+          explanationHtml(q, quiz.chosen) + '</div>' +
           '<div class="quiz-actions"><button type="button" class="quit-btn" data-action="nav" data-screen="home">Quit quiz</button>' +
           '<button type="button" class="btn" id="next-btn" data-action="next">' +
           (quiz.index + 1 >= quiz.questions.length ? 'See results' : 'Next question') + '</button></div>'
@@ -2587,8 +2621,11 @@
             return '<article class="missed-item"><span class="module-tag">' + escapeHtml(moduleName(q)) + '</span>' +
               '<h3>' + terms(q.q) + '</h3>' +
               '<p class="your-answer">&#10007; You picked: ' + terms(q.choices[r.answers[i].chosen]) + '</p>' +
+              (wrongWhy(q, r.answers[i].chosen)
+                ? '<p class="why-yours"><strong>Why your pick is wrong:</strong> ' + terms(wrongWhy(q, r.answers[i].chosen)) + '</p>' : '') +
               '<p class="right-answer">&#10003; Correct: ' + terms(q.choices[q.answer]) + '</p>' +
-              '<p style="margin:0">' + terms(q.why) + '</p></article>';
+              '<p style="margin:0">' + terms(q.why) + '</p>' +
+              whyOthersHtml(q, r.answers[i].chosen) + '</article>';
           }).join('') + '</section>'
         : '<section class="section card"><h2>Nothing missed</h2><p style="margin:0">Every question right. Try the Full Course or raise the stakes with a longer streak.</p></section>') +
       '</div>';
