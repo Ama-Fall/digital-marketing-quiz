@@ -1,14 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="108" fill="#0c1512"/>
-  <!-- ascending bars -->
-  <rect x="104" y="300" width="62" height="108" rx="12" fill="#f4f0e4"/>
-  <rect x="196" y="248" width="62" height="160" rx="12" fill="#ffc24b"/>
-  <rect x="288" y="188" width="62" height="220" rx="12" fill="#38e1c6"/>
-  <!-- trend line -->
-  <polyline points="100,272 227,216 319,156 396,112" fill="none" stroke="#f4f0e4" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="100" cy="272" r="17" fill="#0c1512" stroke="#f4f0e4" stroke-width="10"/>
-  <circle cx="227" cy="216" r="17" fill="#0c1512" stroke="#f4f0e4" stroke-width="10"/>
-  <circle cx="319" cy="156" r="17" fill="#0c1512" stroke="#f4f0e4" stroke-width="10"/>
-  <!-- click cursor -->
-  <path d="M330 268 L330 420 L374 380 L402 444 L438 428 L410 366 L466 366 Z" fill="#ff6a59" stroke="#f4f0e4" stroke-width="14" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2f25"/><stop offset=".65" stop-color="#101d16"/><stop offset="1" stop-color="#070d09"/></linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39423c"/><stop offset=".14" stop-color="#151916"/><stop offset="1" stop-color="#090c0a"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16261d"/><stop offset="1" stop-color="#0b1510"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a756d"/><stop offset=".3" stop-color="#232a26"/><stop offset=".75" stop-color="#333b36"/><stop offset="1" stop-color="#121612"/></linearGradient>
+    <linearGradient id="aqua" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8ff2dd"/><stop offset=".45" stop-color="#38e1c6"/><stop offset="1" stop-color="#12937f"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffdd8a"/><stop offset=".45" stop-color="#ffc24b"/><stop offset="1" stop-color="#cf8f18"/></linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb5a6"/><stop offset=".45" stop-color="#ff7d68"/><stop offset="1" stop-color="#d1472f"/></linearGradient>
+    <radialGradient id="glow" cx=".24" cy=".08" r=".95"><stop offset="0" stop-color="#9fe8d2" stop-opacity=".32"/><stop offset=".5" stop-color="#38e1c6" stop-opacity=".07"/><stop offset="1" stop-color="#38e1c6" stop-opacity="0"/></radialGradient>
+    <clipPath id="scr"><rect x="76" y="104" width="360" height="252" rx="10"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="108" fill="url(#glow)"/>
+  <ellipse cx="262" cy="438" rx="150" ry="14" fill="rgba(0,0,0,.5)"/>
+  <path d="M232 368 L240 420 L272 420 L280 368 Z" fill="url(#metal)"/>
+  <ellipse cx="256" cy="428" rx="92" ry="13" fill="#20261f"/><ellipse cx="256" cy="424" rx="92" ry="12" fill="url(#metal)"/>
+  <rect x="62" y="90" width="388" height="284" rx="20" fill="url(#bezel)" stroke="rgba(200,215,200,.3)" stroke-width="2"/>
+  <g clip-path="url(#scr)">
+    <rect x="76" y="104" width="360" height="252" fill="url(#screen)"/>
+    <rect x="76" y="104" width="360" height="38" fill="#1c2b22"/>
+    <circle cx="100" cy="123" r="7" fill="#c2543f"/><circle cx="124" cy="123" r="7" fill="#c79a35"/><circle cx="148" cy="123" r="7" fill="#3d8a63"/>
+    <circle cx="97.5" cy="120.5" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="121.5" cy="120.5" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="145.5" cy="120.5" r="2.2" fill="rgba(255,255,255,.7)"/>
+    <rect x="172" y="112" width="180" height="22" rx="11" fill="#0e1913"/>
+    <g stroke="rgba(185,198,184,.16)" stroke-width="2"><path d="M104 190 H408 M104 240 H408 M104 290 H408"/></g>
+    <path d="M104 332 H408" stroke="rgba(185,198,184,.5)" stroke-width="3"/>
+    <g>
+      <rect x="122" y="262" width="44" height="70" rx="6" fill="url(#aqua)"/><rect x="122" y="262" width="15" height="70" rx="6" fill="rgba(255,255,255,.25)"/>
+      <rect x="192" y="226" width="44" height="106" rx="6" fill="url(#gold)"/><rect x="192" y="226" width="15" height="106" rx="6" fill="rgba(255,255,255,.25)"/>
+      <rect x="262" y="244" width="44" height="88" rx="6" fill="url(#aqua)"/><rect x="262" y="244" width="15" height="88" rx="6" fill="rgba(255,255,255,.25)"/>
+      <rect x="332" y="182" width="44" height="150" rx="6" fill="url(#coral)"/><rect x="332" y="182" width="15" height="150" rx="6" fill="rgba(255,255,255,.28)"/>
+    </g>
+    <path d="M126 246 L214 208 L284 226 L372 162" fill="none" stroke="#f4f0e4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#101d16" stroke="#f4f0e4" stroke-width="6"><circle cx="126" cy="246" r="9"/><circle cx="214" cy="208" r="9"/><circle cx="284" cy="226" r="9"/><circle cx="372" cy="162" r="9"/></g>
+    <path d="M76 260 L220 104 L286 104 L140 260 Z" fill="rgba(255,255,255,.07)"/>
+  </g>
+  <circle cx="256" cy="97" r="3.4" fill="#16222e"/>
+  <circle cx="424" cy="366" r="3.4" fill="#38e1c6"/>
+  <!-- click cursor with a drop shadow -->
+  <path d="M346 286 L346 414 L384 380 L408 434 L440 420 L416 368 L466 368 Z" fill="rgba(0,0,0,.45)" transform="translate(6 8)"/>
+  <path d="M346 286 L346 414 L384 380 L408 434 L440 420 L416 368 L466 368 Z" fill="url(#coral)" stroke="#f4f0e4" stroke-width="11" stroke-linejoin="round"/>
 </svg>

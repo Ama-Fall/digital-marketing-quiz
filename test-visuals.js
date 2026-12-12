@@ -84,7 +84,7 @@ const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
 check('visuals.js loads after data.js, before app.js',
   html.indexOf('data.js') < html.indexOf('visuals.js') && html.indexOf('visuals.js') < html.indexOf('app.js'));
-check('sw precaches visuals.js at dmq-v12', sw.includes("'visuals.js'") && sw.includes("'dmq-v12'"));
+check('sw precaches visuals.js at dmq-v13', sw.includes("'visuals.js'") && sw.includes("'dmq-v13'"));
 
 /* Answer-length audit (content untouched, reported as found). */
 let strict = 0, tied = 0, shortest = 0; const pos = [0, 0, 0, 0];

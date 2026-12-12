@@ -1,6 +1,6 @@
 {
   "background_color": "#0c1512",
-  "description": "A digital marketing course quiz with tappable terminology, XP, coins, and a character you can dress up. Works offline.",
+  "description": "A digital marketing study guide with tappable terminology, XP, coins, and a character you can dress up. Works offline.",
   "display": "standalone",
   "icons": [
     {
@@ -29,10 +29,10 @@
     }
   ],
   "id": ".",
-  "name": "Digital Marketing Quiz",
+  "name": "Digital Marketing Study Guide",
   "orientation": "portrait-primary",
   "scope": ".",
-  "short_name": "DM Quiz",
+  "short_name": "Digital Marketing Study Guide",
   "start_url": ".",
   "theme_color": "#090f0c"
 }

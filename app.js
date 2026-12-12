@@ -1,5 +1,5 @@
 'use strict';
-/* Digital Marketing Quiz — plain JS, no framework.
+/* Digital Marketing Study Guide — plain JS, no framework.
    Part 1 is pure logic (save shape, XP/coin economy, shop, backup codes,
    term matching) with no DOM access, so it can be unit tested in Node:
      const DMQ = require('./app.js');
@@ -817,7 +817,7 @@
     try { raw = JSON.parse(new TextDecoder().decode(bytes)); }
     catch (e) { throw new Error('That backup code is damaged. Check you copied all of it.'); }
     if (!raw || typeof raw !== 'object' || typeof raw.lifetimeXP !== 'number' || !Array.isArray(raw.owned)) {
-      throw new Error('That code is not a Digital Marketing Quiz backup.');
+      throw new Error('That code is not a Digital Marketing Study Guide backup.');
     }
     return sanitizeSave(raw);
   }
@@ -1397,6 +1397,17 @@
     s += '<path d="M160 33 C146 33 137 43 136 60 C135 77 139 91 148 98 C142 78 142 53 150 37 Z" fill="' + p.light + '" opacity=".85"/>';
     s += '<path d="M185 63 C184 79 180 91 171 97 C177 78 178 55 173 39 C181 44 185 52 185 63 Z" fill="' + p.shade + '" opacity=".85"/>';
     s += '<ellipse cx="148" cy="79" rx="5.5" ry="3.4" fill="' + p.hi + '" opacity=".45"/>';
+    /* Realistic modelling (Dec 11, 2026): brow ridge, eye sockets,
+       cheekbones, nasolabial shadow and jaw shade, all in the sitter's
+       own skin tones and quiet enough to sit under every beard. */
+    s += '<ellipse cx="160" cy="49" rx="15" ry="7" fill="' + p.hi + '" opacity=".34"/>' +
+      '<ellipse cx="149.5" cy="68" rx="7.4" ry="4.6" fill="' + p.shade + '" opacity=".22"/>' +
+      '<ellipse cx="170.5" cy="68" rx="7.4" ry="4.6" fill="' + p.deep + '" opacity=".20"/>' +
+      '<ellipse cx="144" cy="76" rx="5" ry="8" fill="' + p.hi + '" opacity=".30" transform="rotate(14 144 76)"/>' +
+      '<ellipse cx="178" cy="79" rx="4.4" ry="9" fill="' + p.deep + '" opacity=".30" transform="rotate(-12 178 79)"/>' +
+      '<path d="M152 82 C150 86 150 89 152 92 M168 82 C170 86 170 89 168 92" fill="none" stroke="' + p.deep + '" stroke-width="1.1" opacity=".16" stroke-linecap="round"/>' +
+      '<path d="M146 95 C152 100 168 100 174 95 C170 102 150 102 146 95 Z" fill="' + p.shade + '" opacity=".20"/>' +
+      '<ellipse cx="160" cy="97.5" rx="5.4" ry="2.2" fill="' + p.hi + '" opacity=".28"/>';
     s += facialHairArt(look);
     s += hairFrontArt(look);
     s += '<g fill="none" stroke="' + look.hair.brow + '" stroke-width="2.8" stroke-linecap="round">' +
@@ -2310,16 +2321,32 @@
           '<path d="M138 264 H184" stroke="' + a.a + '" stroke-width="4.4" stroke-dasharray="5 3.6"/>' +
           '<rect x="182" y="260" width="7" height="12" rx="3" fill="#c9ced9"/>' + cursorArt(154, 270, 0.5, a.a);
       case 'camera':
-        return '<path d="M142 106 L122 202 M178 106 L200 202" stroke="#2b211c" stroke-width="6.4"/>' +
-          '<g><rect x="118" y="200" width="86" height="56" rx="10" fill="' + a.c + '"/>' +
-          '<rect x="118" y="200" width="86" height="56" rx="10" fill="url(#' + ctx.sheen + ')"/>' +
-          '<path d="M144 200 L152 186 H172 L180 200 Z" fill="' + a.c + '"/>' +
-          '<rect x="118" y="214" width="86" height="7" fill="' + tone(a.c, -0.3) + '"/>' +
-          '<circle cx="162" cy="230" r="21" fill="#12161a"/><circle cx="162" cy="230" r="15" fill="#232b33"/>' +
-          '<circle cx="162" cy="230" r="9.5" fill="' + a.a + '"/><circle cx="162" cy="230" r="4.6" fill="#10222e"/>' +
-          '<circle cx="157" cy="224" r="3.4" fill="#eaf6ff"/>' +
-          '<rect x="126" y="206" width="16" height="8" rx="3" fill="#3a434c"/>' +
-          '<circle cx="196" cy="210" r="4.6" fill="' + a.b + '"/><rect x="188" y="232" width="10" height="16" rx="4" fill="#171c21"/></g>';
+        /* A mirrorless body at real scale against the torso: leatherette
+           grip, mode and shutter dials, hot shoe, lens barrel with focus
+           ribs and coated glass, tally light. */
+        return '<path d="M144 106 L132 206 M176 106 L190 206" stroke="#2b211c" stroke-width="5.4"/>' +
+          '<path d="M144 106 L132 206 M176 106 L190 206" stroke="rgba(255,230,200,.22)" stroke-width="1.6"/>' +
+          '<g><rect x="128" y="204" width="66" height="44" rx="7" fill="' + a.c + '"/>' +
+          '<rect x="128" y="204" width="66" height="44" rx="7" fill="url(#' + ctx.sheen + ')"/>' +
+          '<path d="M128 211 C128 206 131 204 136 204 L140 204 C137 218 137 234 140 248 L136 248 C131 248 128 245 128 240 Z" fill="#14181c"/>' +
+          '<g stroke="rgba(220,230,225,.16)" stroke-width="1.2"><path d="M131 212 V240 M134.5 210 V242"/></g>' +
+          '<path d="M150 204 L155 193 H169 L174 204 Z" fill="' + tone(a.c, -0.12) + '"/>' +
+          '<rect x="157" y="190" width="10" height="4" rx="1.4" fill="#39424a"/>' +
+          '<ellipse cx="139" cy="203" rx="7" ry="3.4" fill="#39424a"/><ellipse cx="139" cy="201.8" rx="7" ry="3" fill="#525d66"/>' +
+          '<g stroke="rgba(0,0,0,.55)" stroke-width="1.1"><path d="M133 200 V204 M137 199.4 V204 M141 199.4 V204 M145 200 V204"/></g>' +
+          '<ellipse cx="186" cy="203" rx="5.4" ry="2.8" fill="#39424a"/><circle cx="186" cy="201.6" r="2.4" fill="#c9ced9"/>' +
+          '<rect x="128" y="213" width="66" height="3.4" fill="' + tone(a.c, -0.34) + '"/>' +
+          '<circle cx="163" cy="228" r="17.5" fill="#0c0f12"/><circle cx="163" cy="228" r="17.5" fill="none" stroke="rgba(220,230,225,.30)" stroke-width="1.2"/>' +
+          '<circle cx="163" cy="228" r="14" fill="#1b2229"/>' +
+          '<g stroke="rgba(220,230,225,.20)" stroke-width="1.4">' +
+          '<path d="M150 219 L153 222 M149 228 H153 M150 237 L153 234 M176 219 L173 222 M177 228 H173 M176 237 L173 234"/></g>' +
+          '<circle cx="163" cy="228" r="10" fill="#0a1622"/><circle cx="163" cy="228" r="7.4" fill="#173650"/>' +
+          '<circle cx="163" cy="228" r="4" fill="#071018"/>' +
+          '<ellipse cx="159" cy="223.4" rx="3.6" ry="2.2" fill="rgba(190,228,255,.92)" transform="rotate(-32 159 223.4)"/>' +
+          '<circle cx="168" cy="233" r="1.7" fill="rgba(56,225,198,.75)"/>' +
+          '<rect x="143" y="207.5" width="11" height="4.6" rx="2" fill="#0e1a22"/>' +
+          '<circle cx="189" cy="210" r="2.6" fill="' + a.b + '"/><circle cx="189" cy="210" r="4.6" fill="none" stroke="rgba(255,120,95,.35)" stroke-width="2"/>' +
+          '<rect x="184" y="230" width="7" height="13" rx="3" fill="#14181c"/></g>';
       case 'phones':
         return '<path d="M130 100 C140 138 180 138 190 100" fill="none" stroke="' + a.c + '" stroke-width="8.4"/>' +
           '<path d="M130 100 C140 138 180 138 190 100" fill="none" stroke="rgba(255,255,255,.20)" stroke-width="3"/>' +
@@ -2351,13 +2378,24 @@
         : '<rect width="320" height="540" fill="url(#bg' + ctx.u + ')"/>');
   }
   function monitorArt(x, y, w, h, accent) {
-    return '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="7" fill="#0a100d" stroke="#2c4238" stroke-width="3"/>' +
-      '<rect x="' + (x + 7) + '" y="' + (y + 8) + '" width="' + (w * 0.42) + '" height="6" rx="3" fill="' + CREAM + '" opacity=".85"/>' +
-      '<circle cx="' + (x + w - 11) + '" cy="' + (y + 11) + '" r="3.6" fill="' + CORAL + '"/>' +
+    var grid = '', i;
+    for (i = 1; i < 4; i++) grid += '<path d="M' + (x + 8) + ' ' + (y + h * i / 4) + ' H' + (x + w - 8) + '" stroke="rgba(185,198,184,.13)" stroke-width="1"/>';
+    return '<ellipse cx="' + (x + w / 2 + 3) + '" cy="' + (y + h + 5) + '" rx="' + (w * .46) + '" ry="4" fill="rgba(0,0,0,.4)"/>' +
+      '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="7" fill="#151916" stroke="rgba(200,215,200,.28)" stroke-width="1.2"/>' +
+      '<rect x="' + (x + 4) + '" y="' + (y + 4) + '" width="' + (w - 8) + '" height="' + (h - 10) + '" rx="4" fill="#0e1a14"/>' + grid +
+      '<rect x="' + (x + 4) + '" y="' + (y + 4) + '" width="' + (w - 8) + '" height="11" fill="#1c2b22"/>' +
+      '<circle cx="' + (x + 11) + '" cy="' + (y + 9.5) + '" r="2.6" fill="#c2543f"/>' +
+      '<circle cx="' + (x + 19) + '" cy="' + (y + 9.5) + '" r="2.6" fill="#c79a35"/>' +
+      '<circle cx="' + (x + 27) + '" cy="' + (y + 9.5) + '" r="2.6" fill="#3d8a63"/>' +
+      '<rect x="' + (x + 36) + '" y="' + (y + 6) + '" width="' + (w * .38) + '" height="7" rx="3.5" fill="#0a130e"/>' +
+      '<circle cx="' + (x + w - 11) + '" cy="' + (y + 9.5) + '" r="3" fill="' + CORAL + '"/>' +
       barsArt(x + 10, y + h - 12, Math.min(1.15, w / 72), [AQUA, '#4d7fa8', accent]) +
       '<g fill="' + accent + '" opacity=".8"><rect x="' + (x + w - 24) + '" y="' + (y + h - 34) + '" width="15" height="5" rx="2.5"/>' +
-      '<rect x="' + (x + w - 24) + '" y="' + (y + h - 24) + '" width="10" height="5" rx="2.5"/></g></g>';
+      '<rect x="' + (x + w - 24) + '" y="' + (y + h - 24) + '" width="10" height="5" rx="2.5"/></g>' +
+      '<path d="M' + (x + 4) + ' ' + (y + h * .58) + ' L' + (x + w * .42) + ' ' + (y + 4) + ' L' + (x + w * .60) + ' ' + (y + 4) + ' L' + (x + w * .20) + ' ' + (y + h * .58) + ' Z" fill="rgba(255,255,255,.07)"/>' +
+      '<circle cx="' + (x + w - 9) + '" cy="' + (y + h - 3.4) + '" r="1.5" fill="' + AQUA + '"/></g>';
   }
+
   function plantArt(x, y, s, pot) {
     var leaves = [[-26, -64, -38], [-8, -86, -12], [12, -80, 16], [28, -58, 40], [0, -58, 2]].map(function (p) {
       return '<path d="M' + x + ' ' + y + ' C' + (x + p[0] * s * 0.4) + ' ' + (y + p[1] * s * 0.6) + ' ' + (x + p[0] * s) + ' ' + (y + p[1] * s) +
@@ -2907,6 +2945,20 @@
       '<stop offset=".34" stop-color="#ffffff" stop-opacity="0"/>' +
       '<stop offset=".66" stop-color="#060a08" stop-opacity="0"/>' +
       '<stop offset="1" stop-color="#060a08" stop-opacity=".30"/></linearGradient>' +
+      /* Fabric weave and studio light (Dec 11, 2026): a fine woven thread
+         pattern clipped to the garments, a warm key light from the upper
+         left and a soft vignette over the finished scene. */
+      '<pattern id="' + ctx.sheen + 'w" width="2.2" height="2.2" patternUnits="userSpaceOnUse">' +
+      '<path d="M0 .5 H2.2" stroke="rgba(255,255,255,.038)" stroke-width=".8"/>' +
+      '<path d="M.5 0 V2.2" stroke="rgba(0,0,0,.055)" stroke-width=".8"/></pattern>' +
+      '<radialGradient id="' + ctx.sheen + 'l" cx=".24" cy=".06" r=".95">' +
+      '<stop offset="0" stop-color="#fff2dc" stop-opacity=".17"/>' +
+      '<stop offset=".5" stop-color="#fff2dc" stop-opacity=".04"/>' +
+      '<stop offset="1" stop-color="#fff2dc" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + ctx.sheen + 'v" cx=".5" cy=".40" r=".80">' +
+      '<stop offset="0" stop-color="#000000" stop-opacity="0"/>' +
+      '<stop offset=".74" stop-color="#000000" stop-opacity="0"/>' +
+      '<stop offset="1" stop-color="#000000" stop-opacity=".30"/></radialGradient>' +
       '<clipPath id="' + ctx.torso + '"><path d="' + torsoPath(!!a.short, topHem(a)) + '"/></clipPath>' +
       '<clipPath id="' + ctx.sleeveL + '"><path d="' + sleevePath('L', bulk) + '"/></clipPath>' +
       '<clipPath id="' + ctx.sleeveR + '"><path d="' + sleevePath('R', bulk) + '"/></clipPath>' +
@@ -2928,6 +2980,16 @@
       neckArt(look) + armSkinArt(look) +
       topArt(a, ctx) +
       (a.short ? '' : sleeveArt(a, 'L', ctx) + sleeveArt(a, 'R', ctx)) +
+      /* woven thread and hanging folds, clipped to each garment itself
+         so every one of the shop's tops, sleeves and legs gets cloth */
+      [ctx.legL, ctx.legR, ctx.torso, ctx.sleeveL, ctx.sleeveR].map(function (clip) {
+        return clipG(clip, '<rect x="40" y="90" width="240" height="410" fill="url(#' + ctx.sheen + 'w)"/>' +
+          '<g fill="none" stroke="rgba(0,0,0,.13)" stroke-width="3.4" stroke-linecap="round">' +
+          '<path d="M128 150 C124 220 122 320 124 470"/><path d="M196 150 C200 220 202 320 200 470"/>' +
+          '<path d="M96 150 C92 200 94 240 98 272"/><path d="M226 150 C230 198 228 238 222 268"/></g>' +
+          '<g fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2.4" stroke-linecap="round">' +
+          '<path d="M138 146 C134 220 133 320 135 470"/><path d="M104 148 C100 198 102 238 106 270"/></g>');
+      }).join('') +
       chestArt(look) +
       handArt(look) +
       strapArt(eq.backpack, ctx) +
@@ -2944,6 +3006,8 @@
       '" role="img" aria-label="' + escapeHtml(label || 'Your character') + '">' +
       warpFigure(defs, look.c) + backgroundArt(eq.background, ctx) + auraArt(eq.aura) +
       person + auraFrameArt(eq.aura, heightScale.pad) +
+      '<rect x="0" y="' + (-heightScale.pad) + '" width="320" height="' + (540 + heightScale.pad) + '" fill="url(#' + ctx.sheen + 'l)"/>' +
+      '<rect x="0" y="' + (-heightScale.pad) + '" width="320" height="' + (540 + heightScale.pad) + '" fill="url(#' + ctx.sheen + 'v)"/>' +
       '</svg>';
   }
 
@@ -3045,7 +3109,7 @@
 
   function renderHome() {
     if (!QUESTIONS.length) {
-      app.innerHTML = '<div class="card"><h1 tabindex="-1">Digital Marketing Quiz</h1>' +
+      app.innerHTML = '<div class="card"><h1 tabindex="-1">Digital Marketing Study Guide</h1>' +
         '<p>The questions could not be loaded. Check your connection and refresh the page.</p></div>';
       return;
     }
@@ -3061,7 +3125,7 @@
       '</div>' +
       '<div class="hero-character">' + characterSVG(save.equipped, undefined, save.character) + '</div></section>' +
 
-      '<section class="section"><h2>Pick a quiz</h2><div class="mode-grid">' +
+      '<section class="section"><h2>Pick a practice round</h2><div class="mode-grid">' +
         modes().map(function (m) {
           var count = m.random ? Math.min(m.random, QUESTIONS.length) : m.questions.length;
           return '<button type="button" class="mode-card" data-action="start" data-mode="' + m.id + '"' +
@@ -3095,7 +3159,7 @@
         '<p style="margin:0">In the shop, <strong>10 XP still exchanges for 5 more coins</strong>. Flashcards pay <strong>2 XP the first time a card is ever marked Know it</strong> and no coins. There is nothing to buy with real money and no random packs.</p></section>' +
 
       (save.history.length
-        ? '<section class="section card"><h2>Recent quizzes</h2><ul class="history-list">' +
+        ? '<section class="section card"><h2>Recent practice</h2><ul class="history-list">' +
           save.history.slice(0, 6).map(historyRow).join('') + '</ul></section>'
         : '');
   }
@@ -3746,7 +3810,7 @@
       renderCustomizer() +
 
       (save.history.length
-        ? '<section class="section card"><h2>Quiz history</h2><ul class="history-list">' +
+        ? '<section class="section card"><h2>Practice history</h2><ul class="history-list">' +
           save.history.slice(0, 12).map(historyRow).join('') + '</ul></section>'
         : '') +
 

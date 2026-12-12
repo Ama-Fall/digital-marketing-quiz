@@ -140,10 +140,10 @@ check('economy untouched: catalog, exchange and quiz XP',
   D.XP_CORRECT === 10 && D.CARD_XP === 2);
 
 /* ---- the bottom action bar ---- */
-check('bar holds Quiz, Cards, Shop, Profile in that order, labelled',
+check('bar holds Practice, Cards, Shop, Profile in that order, labelled',
   [...html.matchAll(/id="tab-(\w+)"/g)].map(m => m[1]).join() === 'home,cards,shop,profile' &&
   html.includes('aria-label="Flashcards"') && html.includes('<nav class="tab-bar" aria-label="Main">') &&
-  ['Quiz', 'Cards', 'Shop', 'Profile'].every(t => html.includes('<span>' + t + '</span>')));
+  ['Practice', 'Cards', 'Shop', 'Profile'].every(t => html.includes('<span>' + t + '</span>')));
 check('fixed to the bottom with the safe area, at every width',
   /\.tab-bar \{\s*position: fixed; left: 0; right: 0; bottom: 0;/.test(css) &&
   css.includes('padding: 8px 12px calc(8px + env(safe-area-inset-bottom))') &&
@@ -190,7 +190,7 @@ check('cards screen is routed and the tab state knows it',
     return { els, tap, handlers };
   }
   let ui = boot();
-  check('UI: home offers flashcards and the Quiz tab is current',
+  check('UI: home offers flashcards and the Practice tab is current',
     ui.els.app.innerHTML.includes('110 cards') &&
     ui.els['tab-home'].attrs['aria-current'] === 'page');
   ui.tap({ 'data-action': 'nav', 'data-screen': 'cards' });

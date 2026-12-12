@@ -1,7 +1,7 @@
 'use strict';
 /* Node tests for free character customization: node test-character.js
-   The load-bearing checks: the pre-customization character is the exact
-   default (SHA-256 of the SVG this site drew before the feature, in
+   The load-bearing checks: the default character is exact
+   (SHA-256 of the realistic Dec 11, 2026 art at the default traits, in
    three outfits, with only the per-render id counter normalized), old
    saves and old backup codes load unchanged, new choices survive a
    backup round trip, no trait costs anything, and clothes fit because
@@ -25,18 +25,19 @@ const sane = s => /^<svg viewBox="0 -?\d+ 320 \d+"/.test(s) && s.endsWith('</svg
   !/NaN|undefined|\[object|Infinity/.test(s) &&
   [...s.matchAll(/url\(#([^)]+)\)/g)].every(m => s.includes('id="' + m[1] + '"'));
 
-/* ---- the original character, byte for byte ---- */
+/* ---- the default character, byte for byte (realistic art, Dec 11, 2026;
+   traits, ids and geometry unchanged, shading and cloth added) ---- */
 const BASELINE = [
-  [{}, '657355461f6410aa5f03e786033d40516382864ab23786731c7c4dba998bb6e3'],
+  [{}, 'b9f3a989b6dc960767f82e04ad091867f540da05f7b932a449d6f5ebe7847f03'],
   [{ top: 'puffer', bottoms: 'camo-cargos', hat: 'crown', glasses: 'visor', shoes: 'gold-shoes',
      backpack: 'rocket-pack', accessory: 'camera', background: 'bg-space', aura: 'aura-grand' },
-   'bd782b4dbc1f0f3edc9ec0f4ea3b368e2fb3cbd99b62edc02ee0ee72b01133c9'],
+   'f19176131a32a7a5b62ec154627b4e87eaf460c6efa4f82c75234cb2d48d9000'],
   [{ top: 'blazer', bottoms: 'pinstripe', hat: 'fedora', shoes: 'boots',
      accessory: 'chain', background: 'bg-office' },
-   '452a2f7c6721638d5f1ae01a962151bbfd7298cc023d7f2c8e642eb05b6b5764']
+   'ac72daf9c8619d21f301c145c5aa11dc39b693019a2beeb3b4a2add2cab507ea']
 ];
 BASELINE.forEach(([outfit, want], i) => {
-  check('default SVG ' + (i + 1) + ' is the pre-customization art, no character passed',
+  check('default SVG ' + (i + 1) + ' is the realistic default art, no character passed',
     hash(norm(D.characterSVG(E(outfit)))) === want);
   check('default SVG ' + (i + 1) + ' identical with the default character spelled out',
     hash(norm(D.characterSVG(E(outfit), undefined, C()))) === want);
@@ -319,7 +320,7 @@ check('trait clicks persist and restore focus',
   app.includes('preventScroll'));
 check('save key and question data version untouched',
   app.includes("var SAVE_KEY = 'dmq-save-v1';") && app.includes('var QUESTION_DATA_VERSION = 2;'));
-check('service worker cache bumped to dmq-v12', sw.includes("'dmq-v12'") && !sw.includes('dmq-v11'));
+check('service worker cache bumped to dmq-v13', sw.includes("'dmq-v13'") && !sw.includes('dmq-v12'));
 
 /* ---- the real UI, run against a small DOM stub ----
    Home, profile, a trait tap, the shop and a reload, so the controls

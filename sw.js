@@ -1,12 +1,12 @@
 'use strict';
-/* Digital Marketing Quiz service worker.
+/* Digital Marketing Study Guide service worker.
    Strategy: network-first for pages, scripts and styles so a new deploy is
    picked up immediately when online, with the cache as the offline fallback.
    Icons are cache-first (they rarely change).
    Bump VERSION whenever the precache list changes; old caches are deleted
    on activate. All paths are relative so this works under a GitHub Pages
    subpath such as /digital-marketing-quiz/. */
-const VERSION = 'dmq-v12';
+const VERSION = 'dmq-v13';
 const PRECACHE = [
   '.',
   'index.html',
